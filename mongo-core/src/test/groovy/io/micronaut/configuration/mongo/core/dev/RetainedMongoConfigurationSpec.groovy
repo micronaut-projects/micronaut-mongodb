@@ -23,6 +23,8 @@ import io.micronaut.inject.qualifiers.Qualifiers
 import spock.lang.Specification
 import spock.lang.Unroll
 
+import java.util.concurrent.TimeUnit
+
 /**
  * A retained client must talk to the server, and report the name, that the client of a generation does.
  */
@@ -95,6 +97,46 @@ class RetainedMongoConfigurationSpec extends Specification {
 
         cleanup:
         context?.close()
+    }
+
+    @Unroll
+    void "the retained #kind configuration binds every settings builder the normal one does"() {
+        given:
+        ApplicationContext context = run(['mongodb.uri': URI, 'mongodb.servers.one.uri': URI].findAll { it.key.startsWith(prefix + 'uri') } + [
+            (prefix + 'read-preference')                   : 'secondary',
+            (prefix + 'cluster.server-selection-timeout')  : '7s',
+            (prefix + 'server.heartbeat-frequency')        : '11s',
+            (prefix + 'connection-pool.max-size')          : '13',
+            (prefix + 'socket.read-timeout')               : '17s',
+            (prefix + 'ssl.invalid-host-name-allowed')     : 'true'
+        ])
+
+        when:
+        MongoClientSettings normal = context.getBean(normalType, qualifier).buildSettings()
+        MongoClientSettings retained = DevelopmentMongoSettings.retainedSettings(context.getBean(retainedType, qualifier))
+
+        then:
+        retained.readPreference.name == 'secondary'
+        retained.clusterSettings.getServerSelectionTimeout(TimeUnit.SECONDS) == 7
+        retained.serverSettings.getHeartbeatFrequency(TimeUnit.SECONDS) == 11
+        retained.connectionPoolSettings.maxSize == 13
+        retained.socketSettings.getReadTimeout(TimeUnit.SECONDS) == 17
+        retained.sslSettings.invalidHostNameAllowed
+        retained.readPreference == normal.readPreference
+        retained.clusterSettings.getServerSelectionTimeout(TimeUnit.SECONDS) == normal.clusterSettings.getServerSelectionTimeout(TimeUnit.SECONDS)
+        retained.serverSettings == normal.serverSettings
+        retained.connectionPoolSettings == normal.connectionPoolSettings
+        retained.socketSettings == normal.socketSettings
+        retained.sslSettings == normal.sslSettings
+        retained.codecRegistry.is(MongoClientSettings.defaultCodecRegistry)
+
+        cleanup:
+        context?.close()
+
+        where:
+        kind      | prefix                     | normalType                | retainedType                      | qualifier
+        'default' | 'mongodb.'                 | DefaultMongoConfiguration | RetainedDefaultMongoConfiguration | null
+        'named'   | 'mongodb.servers.one.'     | NamedMongoConfiguration   | RetainedNamedMongoConfiguration   | Qualifiers.byName('one')
     }
 
     private static ApplicationContext run(Map<String, Object> properties) {

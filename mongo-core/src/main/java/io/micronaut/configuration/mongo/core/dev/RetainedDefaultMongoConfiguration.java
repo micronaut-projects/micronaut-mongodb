@@ -15,17 +15,10 @@
  */
 package io.micronaut.configuration.mongo.core.dev;
 
-import com.mongodb.MongoClientSettings;
 import com.mongodb.ServerAddress;
-import com.mongodb.connection.ClusterSettings;
-import com.mongodb.connection.ConnectionPoolSettings;
-import com.mongodb.connection.ServerSettings;
-import com.mongodb.connection.SocketSettings;
-import com.mongodb.connection.SslSettings;
 import io.micronaut.configuration.mongo.core.AbstractMongoConfiguration;
 import io.micronaut.configuration.mongo.core.MongoSettings;
 import io.micronaut.context.annotation.Bean;
-import io.micronaut.context.annotation.ConfigurationBuilder;
 import io.micronaut.context.annotation.ConfigurationProperties;
 import io.micronaut.context.annotation.Requires;
 import io.micronaut.context.env.DevelopmentActive;
@@ -53,32 +46,13 @@ import java.util.List;
 @Requires(missingProperty = MongoSettings.MONGODB_SERVERS)
 @ConfigurationProperties(MongoSettings.PREFIX)
 @Bean(typed = RetainedDefaultMongoConfiguration.class)
-public final class RetainedDefaultMongoConfiguration extends AbstractMongoConfiguration {
-
-    @ConfigurationBuilder(prefixes = "")
-    MongoClientSettings.Builder clientSettings = MongoClientSettings.builder();
-
-    @ConfigurationBuilder(prefixes = "", configurationPrefix = "cluster")
-    ClusterSettings.Builder clusterSettings = ClusterSettings.builder();
-
-    @ConfigurationBuilder(prefixes = "", configurationPrefix = "server")
-    ServerSettings.Builder serverSettings = ServerSettings.builder();
-
-    @ConfigurationBuilder(prefixes = "", configurationPrefix = "connection-pool")
-    ConnectionPoolSettings.Builder poolSettings = ConnectionPoolSettings.builder();
-
-    @ConfigurationBuilder(prefixes = "", configurationPrefix = "socket")
-    SocketSettings.Builder socketSettings = SocketSettings.builder();
-
-    @ConfigurationBuilder(prefixes = "", configurationPrefix = "ssl")
-    SslSettings.Builder sslSettings = SslSettings.builder();
+public final class RetainedDefaultMongoConfiguration extends AbstractRetainedMongoConfiguration {
 
     /**
      * @param applicationConfiguration The application configuration, which names the client
      */
     public RetainedDefaultMongoConfiguration(ApplicationConfiguration applicationConfiguration) {
         super(applicationConfiguration);
-        setCodecRegistryBuilder(configuration -> MongoClientSettings.getDefaultCodecRegistry());
     }
 
     /**
@@ -87,7 +61,7 @@ public final class RetainedDefaultMongoConfiguration extends AbstractMongoConfig
      * @param serverAddress The server address
      */
     public void setHost(ServerAddress serverAddress) {
-        getClusterSettings().hosts(Collections.singletonList(serverAddress));
+        setHosts(Collections.singletonList(serverAddress));
     }
 
     /**
@@ -99,35 +73,5 @@ public final class RetainedDefaultMongoConfiguration extends AbstractMongoConfig
         if (serverAddresses != null) {
             getClusterSettings().hosts(serverAddresses);
         }
-    }
-
-    @Override
-    public ClusterSettings.Builder getClusterSettings() {
-        return clusterSettings;
-    }
-
-    @Override
-    public MongoClientSettings.Builder getClientSettings() {
-        return clientSettings;
-    }
-
-    @Override
-    public ServerSettings.Builder getServerSettings() {
-        return serverSettings;
-    }
-
-    @Override
-    public ConnectionPoolSettings.Builder getPoolSettings() {
-        return poolSettings;
-    }
-
-    @Override
-    public SocketSettings.Builder getSocketSettings() {
-        return socketSettings;
-    }
-
-    @Override
-    public SslSettings.Builder getSslSettings() {
-        return sslSettings;
     }
 }

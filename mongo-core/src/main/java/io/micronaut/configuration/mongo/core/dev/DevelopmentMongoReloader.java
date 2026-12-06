@@ -183,7 +183,7 @@ final class DevelopmentMongoReloader {
         List<Object> configurations = new ArrayList<>();
         for (BeanRegistration<AbstractMongoConfiguration> registration : beanContext.getActiveBeanRegistrations(AbstractMongoConfiguration.class)) {
             AbstractMongoConfiguration configuration = registration.bean();
-            if (!configuration.isUseSerde() && !configuration.getPackageNames().isEmpty()) {
+            if (isOfGeneration(configuration) && !configuration.isUseSerde() && !configuration.getPackageNames().isEmpty()) {
                 add(configurations, configuration);
             }
         }
@@ -239,7 +239,9 @@ final class DevelopmentMongoReloader {
         List<Object> beans = new ArrayList<>();
         for (Class<?> type : types) {
             for (BeanRegistration<?> registration : beanContext.getActiveBeanRegistrations(type)) {
-                add(beans, registration.bean());
+                if (isOfGeneration(registration.bean())) {
+                    add(beans, registration.bean());
+                }
             }
         }
         if (beans.isEmpty()) {
@@ -251,6 +253,15 @@ final class DevelopmentMongoReloader {
             // not track bean dependencies
             context.recreate(bean);
         }
+    }
+
+    /**
+     * Whether the bean is not the configuration of a retained client, which receives no codec, listener or customizer
+     * and builds settings with the default codec registry of the driver: recreating it would release the retained
+     * client, which nothing of the generation is in.
+     */
+    private static boolean isOfGeneration(Object bean) {
+        return !(bean instanceof AbstractRetainedMongoConfiguration);
     }
 
     private static void add(List<Object> beans, Object bean) {

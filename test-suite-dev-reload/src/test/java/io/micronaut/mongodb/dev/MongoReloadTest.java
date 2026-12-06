@@ -17,8 +17,10 @@ package io.micronaut.mongodb.dev;
 
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.internal.MongoClientImpl;
+import io.micronaut.configuration.mongo.core.DefaultMongoConfiguration;
 import io.micronaut.configuration.mongo.core.dev.RetainedMongoClient;
 import io.micronaut.context.ApplicationContext;
+import io.micronaut.context.BeanWatchNotifier;
 import io.micronaut.context.BeanRegistration;
 import io.micronaut.context.reload.ClassChange;
 import io.micronaut.context.reload.ClassChangeEvent;
@@ -246,6 +248,50 @@ class MongoReloadTest {
                     MongoClientSettings.getDefaultCodecRegistry(),
                     CodecRegistries.fromProviders(PojoCodecProvider.builder().automatic(true).build())
                 );
+            }
+        }
+        """;
+
+    private static final String CODEC_PROVIDER = """
+        package example;
+
+        import org.bson.codecs.Codec;
+        import org.bson.codecs.configuration.CodecProvider;
+        import org.bson.codecs.configuration.CodecRegistry;
+
+        public class NoCodecs implements CodecProvider {
+            @Override
+            public <T> Codec<T> get(Class<T> clazz, CodecRegistry registry) {
+                return null;
+            }
+        }
+        """;
+
+    private static final String CODEC = """
+        package example;
+
+        import jakarta.inject.Singleton;
+        import org.bson.BsonReader;
+        import org.bson.BsonWriter;
+        import org.bson.codecs.Codec;
+        import org.bson.codecs.DecoderContext;
+        import org.bson.codecs.EncoderContext;
+
+        @Singleton
+        public class BuilderCodec implements Codec<StringBuilder> {
+            @Override
+            public void encode(BsonWriter writer, StringBuilder value, EncoderContext encoderContext) {
+                writer.writeString(value.toString());
+            }
+
+            @Override
+            public StringBuilder decode(BsonReader reader, DecoderContext decoderContext) {
+                return new StringBuilder(reader.readString());
+            }
+
+            @Override
+            public Class<StringBuilder> getEncoderClass() {
+                return StringBuilder.class;
             }
         }
         """;
@@ -526,12 +572,16 @@ class MongoReloadTest {
             List<RetainedMongoClient> retained = retained(harness.context());
             assertEquals(2, retained.size());
 
+            Object configuration = harness.context().getBean(DefaultMongoConfiguration.class);
+            Object client = harness.context().getBean(MongoClient.class);
+
             // the default builder may cache discriminator classes of the retired loader: the configuration is
-            // recreated, and the retained clients built from it
+            // recreated, with the client beans built from it. The retained clients, built from configurations of
+            // their own with the codecs of the driver, stay
             retiredLoader(harness);
-            for (RetainedMongoClient client : retained) {
-                assertTrue(retained(harness.context()).stream().noneMatch(c -> c == client), "the client of the recreated configuration is recreated");
-            }
+            assertNotSame(configuration, harness.context().getBean(DefaultMongoConfiguration.class));
+            assertNotSame(client, harness.context().getBean(MongoClient.class));
+            assertTrue(retained(harness.context()).containsAll(retained), "the retained clients have configurations of their own");
             assertEquals(List.of("one"), invoke(repository(harness.context()), "titles"));
             assertEquals(2, retained(harness.context()).size());
         }
@@ -567,6 +617,71 @@ class MongoReloadTest {
             }
             assertEquals(List.of("one"), invoke(repository(harness.context()), "titles"));
             assertEquals(List.of("one"), invoke(repository(harness.context()), "reactiveTitles"));
+        }
+    }
+
+    @Test
+    void aNamedClientACommandListenerAppliesToIsCreatedByEachGeneration() throws Exception {
+        String collection = "books-named-listener";
+        try (ReloadHarness harness = ReloadHarness.inDirectory(project)) {
+            harness.property("mongodb.servers.alpha.uri", MongoDb.getProperties().get("mongodb.uri"));
+            harness.source("example.Book", BOOK_FIRST);
+            harness.source("example.CountingListener", LISTENER);
+            harness.source("example.BookRepository", firstRepository(collection, "@Named(\"alpha\")", "@Named(\"alpha\")"));
+            harness.start();
+            drop(harness.context(), collection, "alpha");
+            invoke(repository(harness.context()), "save", "one");
+            assertTrue(retained(harness.context()).isEmpty(), "a listener of the application is not kept by a retained client");
+            assertTrue((Integer) invoke(harness.context().getBean(type(harness.context(), "example.CountingListener")), "started") > 0);
+            assertEquals(List.of("one"), invoke(repository(harness.context()), "titles"));
+            assertEquals(List.of("one"), invoke(repository(harness.context()), "reactiveTitles"));
+        }
+    }
+
+    @Test
+    void aRemovedClassOrACodecChangedInPlaceRecreatesTheClientsAnAddedClassOrARestartDoesNot() throws Exception {
+        try (ReloadHarness harness = ReloadHarness.inDirectory(project)) {
+            MongoDb.getProperties().forEach(harness::property);
+            harness.source("example.Book", BOOK_FIRST);
+            harness.source("example.NoCodecs", CODEC_PROVIDER);
+            harness.start();
+
+            // no client created yet: nothing to recreate, and nothing is created
+            publish(harness, Set.of(), "example.Gone", ClassChange.Kind.REMOVED, ReloadStrategy.RELOAD);
+            assertTrue(harness.context().getActiveBeanRegistrations(MongoClient.class).isEmpty());
+
+            Object client = harness.context().getBean(MongoClient.class);
+            publish(harness, Set.of(), "example.NoCodecs", ClassChange.Kind.ADDED, ReloadStrategy.RELOAD);
+            assertSame(client, harness.context().getBean(MongoClient.class), "a codec of a class that was not there was not built");
+            publish(harness, Set.of(), "example.NoCodecs", ClassChange.Kind.MODIFIED, ReloadStrategy.RESTART);
+            assertSame(client, harness.context().getBean(MongoClient.class), "the next context builds codecs of its own");
+
+            publish(harness, Set.of(), "example.Gone", ClassChange.Kind.REMOVED, ReloadStrategy.RELOAD);
+            assertNotSame(client, harness.context().getBean(MongoClient.class), "a codec may have been built from what was removed");
+            client = harness.context().getBean(MongoClient.class);
+
+            publish(harness, Set.of(), "example.NoCodecs", ClassChange.Kind.MODIFIED, ReloadStrategy.RELOAD);
+            assertNotSame(client, harness.context().getBean(MongoClient.class), "a codec provider changed in place");
+        }
+    }
+
+    @Test
+    void aCodecDefinitionChangedInPlaceRecreatesTheConfigurationsAndLeavesTheRetainedClients() throws Exception {
+        try (ReloadHarness harness = ReloadHarness.inDirectory(project)) {
+            MongoDb.getProperties().forEach(harness::property);
+            harness.source("example.BuilderCodec", CODEC);
+            harness.start();
+            ApplicationContext context = harness.context();
+            Object client = context.getBean(MongoClient.class);
+            Object configuration = context.getBean(DefaultMongoConfiguration.class);
+            List<RetainedMongoClient> retained = retained(context);
+            assertEquals(1, retained.size(), "a codec bean is in the codec registry of the generation, not in the retained client");
+
+            ((BeanWatchNotifier) context).notifyDefinitionChange(List.of(), List.of(context.getBeanDefinition(type(context, "example.BuilderCodec"))));
+            assertNotSame(configuration, context.getBean(DefaultMongoConfiguration.class));
+            assertNotSame(client, context.getBean(MongoClient.class));
+            assertEquals(retained, retained(context), "the configuration of a retained client receives no codec");
+            assertTrue(context.getBean(MongoClient.class).getCodecRegistry().get(StringBuilder.class).getClass().getName().endsWith("BuilderCodec"));
         }
     }
 
@@ -630,9 +745,16 @@ class MongoReloadTest {
      * redefined the class. The context is not kept: a reference to it would keep the generation reachable.
      */
     private static void changedInPlace(ReloadHarness harness, String className) {
+        publish(harness, Set.of(), className, ClassChange.Kind.MODIFIED, ReloadStrategy.RELOAD);
+    }
+
+    /**
+     * Tells the running generation that a class changed, as the development runtime does.
+     */
+    private static void publish(ReloadHarness harness, Set<ClassLoader> retiredLoaders, String className, ClassChange.Kind kind, ReloadStrategy strategy) {
         ApplicationContext context = harness.context();
-        context.publishEvent(new ClassChangeEvent(MongoReloadTest.class, Set.of(), context.getClassLoader(),
-            List.of(new ClassChange(className, ClassChange.Kind.MODIFIED)), ReloadStrategy.RELOAD));
+        context.publishEvent(new ClassChangeEvent(MongoReloadTest.class, retiredLoaders, context.getClassLoader(),
+            List.of(new ClassChange(className, kind)), strategy));
     }
 
     /**

@@ -1,5 +1,7 @@
 plugins {
     id("io.micronaut.build.internal.java-base")
+    // reports the coverage of the reload tests, which exercise the development mode classes of the modules
+    id("io.micronaut.build.internal.quality-checks")
 }
 
 tasks.withType<Test>().configureEach {
