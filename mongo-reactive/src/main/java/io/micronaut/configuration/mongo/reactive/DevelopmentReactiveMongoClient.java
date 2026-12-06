@@ -16,25 +16,19 @@
 package io.micronaut.configuration.mongo.reactive;
 
 import com.mongodb.ClientSessionOptions;
-import com.mongodb.MongoDriverInformation;
-import com.mongodb.ReadConcern;
-import com.mongodb.ReadPreference;
-import com.mongodb.WriteConcern;
 import com.mongodb.client.model.bulk.ClientBulkWriteOptions;
 import com.mongodb.client.model.bulk.ClientBulkWriteResult;
 import com.mongodb.client.model.bulk.ClientNamespacedWriteModel;
-import com.mongodb.connection.ClusterDescription;
 import com.mongodb.reactivestreams.client.ChangeStreamPublisher;
 import com.mongodb.reactivestreams.client.ClientSession;
 import com.mongodb.reactivestreams.client.ListDatabasesPublisher;
 import com.mongodb.reactivestreams.client.MongoClient;
 import com.mongodb.reactivestreams.client.MongoCluster;
 import com.mongodb.reactivestreams.client.MongoDatabase;
+import io.micronaut.configuration.mongo.core.dev.AbstractGenerationMongoClient;
 import io.micronaut.configuration.mongo.core.dev.GenerationCodecRegistry;
-import io.micronaut.configuration.mongo.core.dev.GenerationMongoClient;
 import io.micronaut.core.annotation.Internal;
 import org.bson.Document;
-import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.conversions.Bson;
 import org.reactivestreams.Publisher;
 
@@ -51,18 +45,17 @@ import java.util.concurrent.TimeUnit;
  * @since 6.3.0
  */
 @Internal
-final class DevelopmentReactiveMongoClient implements MongoClient, GenerationMongoClient {
+final class DevelopmentReactiveMongoClient extends AbstractGenerationMongoClient<MongoCluster, MongoDatabase> implements MongoClient {
 
-    private final MongoClient client;
     private final MongoCluster cluster;
-    private final boolean owned;
-    private final GenerationCodecRegistry codecs;
 
     private DevelopmentReactiveMongoClient(MongoClient client, MongoCluster cluster, boolean owned, GenerationCodecRegistry codecs) {
-        this.client = client;
+        super(codecs, owned ? client::close : null, client::getClusterDescription, client::appendMetadata,
+            new OperationSettings(cluster.getCodecRegistry(), cluster.getReadPreference(), cluster.getWriteConcern(),
+                cluster.getReadConcern(), cluster.getTimeout(TimeUnit.MILLISECONDS)),
+            new ClusterOperations<>(cluster::withCodecRegistry, cluster::withReadPreference, cluster::withWriteConcern,
+                cluster::withReadConcern, cluster::withTimeout, cluster::getDatabase));
         this.cluster = cluster;
-        this.owned = owned;
-        this.codecs = codecs;
     }
 
     /**
@@ -81,83 +74,6 @@ final class DevelopmentReactiveMongoClient implements MongoClient, GenerationMon
      */
     static DevelopmentReactiveMongoClient owning(MongoClient client, GenerationCodecRegistry codecRegistry) {
         return new DevelopmentReactiveMongoClient(client, client, true, codecRegistry);
-    }
-
-    @Override
-    public boolean isCodecRequested(String className) {
-        return codecs.isRequested(className);
-    }
-
-    @Override
-    public void close() {
-        if (owned) {
-            client.close();
-        }
-    }
-
-    @Override
-    public ClusterDescription getClusterDescription() {
-        return client.getClusterDescription();
-    }
-
-    @Override
-    public void appendMetadata(MongoDriverInformation mongoDriverInformation) {
-        client.appendMetadata(mongoDriverInformation);
-    }
-
-    @Override
-    public CodecRegistry getCodecRegistry() {
-        return cluster.getCodecRegistry();
-    }
-
-    @Override
-    public ReadPreference getReadPreference() {
-        return cluster.getReadPreference();
-    }
-
-    @Override
-    public WriteConcern getWriteConcern() {
-        return cluster.getWriteConcern();
-    }
-
-    @Override
-    public ReadConcern getReadConcern() {
-        return cluster.getReadConcern();
-    }
-
-    @Override
-    public Long getTimeout(TimeUnit timeUnit) {
-        return cluster.getTimeout(timeUnit);
-    }
-
-    @Override
-    public MongoCluster withCodecRegistry(CodecRegistry codecRegistry) {
-        return cluster.withCodecRegistry(codecRegistry);
-    }
-
-    @Override
-    public MongoCluster withReadPreference(ReadPreference readPreference) {
-        return cluster.withReadPreference(readPreference);
-    }
-
-    @Override
-    public MongoCluster withWriteConcern(WriteConcern writeConcern) {
-        return cluster.withWriteConcern(writeConcern);
-    }
-
-    @Override
-    public MongoCluster withReadConcern(ReadConcern readConcern) {
-        return cluster.withReadConcern(readConcern);
-    }
-
-    @Override
-    public MongoCluster withTimeout(long timeout, TimeUnit timeUnit) {
-        return cluster.withTimeout(timeout, timeUnit);
-    }
-
-    @Override
-    public MongoDatabase getDatabase(String databaseName) {
-        return cluster.getDatabase(databaseName);
     }
 
     @Override
