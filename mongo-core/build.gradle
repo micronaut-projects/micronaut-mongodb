@@ -8,6 +8,10 @@ dependencies {
 
     compileOnly mnSerde.micronaut.serde.bson
     compileOnly mnSerde.micronaut.serde.support
+    // the development client of the reactive driver, which the reactive and the coroutine modules share
+    compileOnly(libs.managed.mongo.reactive) {
+        exclude group: 'org.mongodb', module: 'mongodb-driver-async'
+    }
 
     api libs.managed.mongo.core
     api mn.micronaut.runtime
