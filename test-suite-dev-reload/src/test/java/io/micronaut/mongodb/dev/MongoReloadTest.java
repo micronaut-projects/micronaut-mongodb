@@ -44,6 +44,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -221,6 +222,32 @@ class MongoReloadTest {
             @Replaces(bean = MongoClient.class, factory = DefaultMongoClientFactory.class)
             MongoClient client(MongoClientSettings settings) {
                 return MongoClients.create(settings);
+            }
+        }
+        """;
+
+    private static final String CODEC_REGISTRY_BUILDER = """
+        package example;
+
+        import com.mongodb.MongoClientSettings;
+        import io.micronaut.configuration.mongo.core.AbstractMongoConfiguration;
+        import io.micronaut.configuration.mongo.core.CodecRegistryBuilder;
+        import io.micronaut.configuration.mongo.core.DefaultCodecRegistryBuilder;
+        import io.micronaut.context.annotation.Prototype;
+        import io.micronaut.context.annotation.Replaces;
+        import org.bson.codecs.configuration.CodecRegistries;
+        import org.bson.codecs.configuration.CodecRegistry;
+        import org.bson.codecs.pojo.PojoCodecProvider;
+
+        @Prototype
+        @Replaces(DefaultCodecRegistryBuilder.class)
+        public class PojoCodecRegistryBuilder implements CodecRegistryBuilder {
+            @Override
+            public CodecRegistry build(AbstractMongoConfiguration configuration) {
+                return CodecRegistries.fromRegistries(
+                    MongoClientSettings.getDefaultCodecRegistry(),
+                    CodecRegistries.fromProviders(PojoCodecProvider.builder().automatic(true).build())
+                );
             }
         }
         """;
@@ -532,6 +559,68 @@ class MongoReloadTest {
     }
 
     @Test
+    void aRetiredLoaderRecreatesTheConfigurationsWhoseDefaultBuilderCachesDiscriminators() throws Exception {
+        String collection = "books-retired-default";
+        try (ReloadHarness harness = ReloadHarness.inDirectory(project)) {
+            MongoDb.getProperties().forEach(harness::property);
+            harness.property("mongodb.package-names", "example");
+            harness.source("example.Book", BOOK_FIRST);
+            harness.source("example.BookRepository", firstRepository(collection, "", ""));
+            harness.start();
+            drop(harness.context(), collection);
+            invoke(repository(harness.context()), "save", "one");
+            List<RetainedMongoClient> retained = retained(harness.context());
+            assertEquals(2, retained.size());
+
+            Object configuration = harness.context().getBean(DefaultMongoConfiguration.class);
+            Object client = harness.context().getBean(MongoClient.class);
+
+            // the default builder may cache discriminator classes of the retired loader: the configuration is
+            // recreated, with the client beans built from it. The retained clients, built from configurations of
+            // their own with the codecs of the driver, stay
+            retiredLoader(harness);
+            assertNotSame(configuration, harness.context().getBean(DefaultMongoConfiguration.class));
+            assertNotSame(client, harness.context().getBean(MongoClient.class));
+            assertTrue(retained(harness.context()).containsAll(retained), "the retained clients have configurations of their own");
+            assertEquals(List.of("one"), invoke(repository(harness.context()), "titles"));
+            assertEquals(2, retained(harness.context()).size());
+        }
+    }
+
+    @Test
+    void aRetiredLoaderKeepsTheRetainedClientsWhenABuilderWithoutDiscriminatorCacheReplacesTheDefault() throws Exception {
+        String collection = "books-retired-replaced";
+        try (ReloadHarness harness = ReloadHarness.inDirectory(project)) {
+            MongoDb.getProperties().forEach(harness::property);
+            harness.property("mongodb.package-names", "example");
+            harness.source("example.Book", BOOK_FIRST);
+            harness.source("example.PojoCodecRegistryBuilder", CODEC_REGISTRY_BUILDER);
+            harness.source("example.BookRepository", firstRepository(collection, "", ""));
+            harness.start();
+            drop(harness.context(), collection);
+            invoke(repository(harness.context()), "save", "one");
+            List<RetainedMongoClient> retained = retained(harness.context());
+            assertEquals(2, retained.size());
+            Object client = harness.context().getBean(MongoClient.class);
+
+            // no discriminator cache to drop: the configurations and the retained clients stay, the client beans of
+            // the generation build their codecs again
+            retiredLoader(harness);
+            assertEquals(retained.size(), retained(harness.context()).size());
+            assertTrue(retained(harness.context()).containsAll(retained), "the retained clients are kept");
+            assertNotSame(client, harness.context().getBean(MongoClient.class));
+            for (RetainedMongoClient retainedClient : retained) {
+                Object driverClient = driverClient(retainedClient);
+                if (driverClient instanceof MongoClientImpl) {
+                    assertFalse(isClosed(driverClient), "the retained client is open");
+                }
+            }
+            assertEquals(List.of("one"), invoke(repository(harness.context()), "titles"));
+            assertEquals(List.of("one"), invoke(repository(harness.context()), "reactiveTitles"));
+        }
+    }
+
+    @Test
     void aNamedClientACommandListenerAppliesToIsCreatedByEachGeneration() throws Exception {
         String collection = "books-named-listener";
         try (ReloadHarness harness = ReloadHarness.inDirectory(project)) {
@@ -546,30 +635,6 @@ class MongoReloadTest {
             assertTrue((Integer) invoke(harness.context().getBean(type(harness.context(), "example.CountingListener")), "started") > 0);
             assertEquals(List.of("one"), invoke(repository(harness.context()), "titles"));
             assertEquals(List.of("one"), invoke(repository(harness.context()), "reactiveTitles"));
-        }
-    }
-
-    @Test
-    void aRetiredClassLoaderRecreatesTheConfigurationsWithPackagesAndTheClients() throws Exception {
-        String collection = "books-retired-loader";
-        try (ReloadHarness harness = ReloadHarness.inDirectory(project)) {
-            MongoDb.getProperties().forEach(harness::property);
-            harness.property("mongodb.package-names", "example");
-            harness.source("example.Book", BOOK_FIRST);
-            harness.source("example.BookRepository", firstRepository(collection, "", ""));
-            harness.start();
-            drop(harness.context(), collection);
-            invoke(repository(harness.context()), "save", "one");
-            List<RetainedMongoClient> retained = retained(harness.context());
-            Object configuration = harness.context().getBean(DefaultMongoConfiguration.class);
-            Object client = harness.context().getBean(MongoClient.class);
-
-            // a classloader the configuration may have cached discriminator classes of was retired
-            publish(harness, Set.of(new URLClassLoader(new URL[0], null)), "example.Book", ClassChange.Kind.MODIFIED, ReloadStrategy.RELOAD);
-            assertNotSame(configuration, harness.context().getBean(DefaultMongoConfiguration.class));
-            assertNotSame(client, harness.context().getBean(MongoClient.class));
-            assertTrue(retained(harness.context()).containsAll(retained), "the retained clients have configurations of their own");
-            assertEquals(List.of("one"), invoke(repository(harness.context()), "titles"));
         }
     }
 
@@ -690,6 +755,18 @@ class MongoReloadTest {
         ApplicationContext context = harness.context();
         context.publishEvent(new ClassChangeEvent(MongoReloadTest.class, retiredLoaders, context.getClassLoader(),
             List.of(new ClassChange(className, kind)), strategy));
+    }
+
+    /**
+     * Tells the running generation that an in-place reload retired a classloader, as the development runtime does
+     * when it replaces the loader of the changed classes.
+     */
+    private static void retiredLoader(ReloadHarness harness) throws Exception {
+        ApplicationContext context = harness.context();
+        try (URLClassLoader retired = new URLClassLoader(new URL[0], context.getClassLoader())) {
+            context.publishEvent(new ClassChangeEvent(MongoReloadTest.class, Set.of(retired), context.getClassLoader(),
+                List.of(new ClassChange("example.Book", ClassChange.Kind.MODIFIED)), ReloadStrategy.RELOAD));
+        }
     }
 
     private static void assertReloaderPresent(ApplicationContext context) {
