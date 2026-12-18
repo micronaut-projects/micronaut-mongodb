@@ -67,7 +67,7 @@ mongodb:
 
 * With `mongodb.use-serde`, every introspected `@Serdeable` type has a codec.
 * With MongoDB POJO codecs, every introspected `@BsonDiscriminator` type is registered.
-* With `mongodb.automatic-class-models` set to `false`, no other POJO has a codec, because nothing names it. List its packages in `mongodb.package-names`: they match exactly, so include each subpackage.
+* With `mongodb.automatic-class-models` set to `false`, the MongoDB `PojoCodecProvider` creates no codec for any other POJO, because nothing names it. List its packages in `mongodb.package-names`: they match exactly, so include each subpackage. A `Codec` or `CodecRegistry` bean of the application still provides a codec for it.
 
 To keep MongoDB clients available briefly for deferred shutdown work triggered by
 api:runtime.event.ApplicationShutdownEvent[] listeners, enable Micronaut graceful
