@@ -15,9 +15,11 @@
  */
 package io.micronaut.configuration.mongo.coroutine;
 
+import com.mongodb.MongoClientSettings;
 import com.mongodb.reactivestreams.client.MongoClient;
 import com.mongodb.reactivestreams.client.MongoCluster;
 import io.micronaut.configuration.mongo.core.dev.AbstractReactiveGenerationMongoClient;
+import io.micronaut.configuration.mongo.core.dev.DevelopmentMongoSettings;
 import io.micronaut.configuration.mongo.core.dev.GenerationCodecRegistry;
 import io.micronaut.core.annotation.Internal;
 
@@ -44,8 +46,8 @@ final class DevelopmentCoroutineDriverClient extends AbstractReactiveGenerationM
      * @param codecRegistry The codec registry of the generation
      * @return A client that runs the operations on the retained one with the codecs of the generation
      */
-    static DevelopmentCoroutineDriverClient over(MongoClient retained, GenerationCodecRegistry codecRegistry) {
-        return new DevelopmentCoroutineDriverClient(retained, retained.withCodecRegistry(codecRegistry), false, codecRegistry);
+    static DevelopmentCoroutineDriverClient over(MongoClient retained, GenerationCodecRegistry codecRegistry, MongoClientSettings settings) {
+        return new DevelopmentCoroutineDriverClient(retained, retained.withCodecRegistry(DevelopmentMongoSettings.clusterCodecRegistry(codecRegistry, settings)), false, codecRegistry);
     }
 
     /**

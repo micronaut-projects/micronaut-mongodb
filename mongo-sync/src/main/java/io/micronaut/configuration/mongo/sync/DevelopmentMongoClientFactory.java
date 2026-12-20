@@ -49,7 +49,9 @@ import java.util.List;
  * {@link RetainedSyncMongoClient}, which development mode retains across a restart until a change under
  * {@code mongodb} releases it. The client bean of each generation runs the operations on it with the codecs of that
  * generation. A client that command listeners, connection pool listeners or settings customizers apply to is not
- * retained, but created by each generation, as outside development mode. No shutdown delay applies in development
+ * retained, but created by each generation, as outside development mode, and so is a client whose settings the
+ * values under {@code mongodb} do not build: settings of a configuration or of a {@link MongoClientSettings} bean the
+ * application supplies, or that a listener of the created settings changed. No shutdown delay applies in development
  * mode.
  *
  * @author graemerocher
@@ -98,8 +100,8 @@ final class DevelopmentMongoClientFactory {
                                        BeanContext beanContext,
                                        BeanDependencyResolver dependencies) {
         GenerationCodecRegistry codecRegistry = new GenerationCodecRegistry(settings.getCodecRegistry());
-        if (DevelopmentMongoSettings.isRetainable(configuration, customizers, isConfigured(beanContext))) {
-            return DevelopmentMongoClient.over(dependencies.getBean(RetainedSyncMongoClient.class).client(), codecRegistry);
+        if (DevelopmentMongoSettings.isRetainable(configuration, settings, customizers, isConfigured(beanContext), beanContext)) {
+            return DevelopmentMongoClient.over(dependencies.getBean(RetainedSyncMongoClient.class).client(), codecRegistry, settings);
         }
         return DevelopmentMongoClient.owning(MongoClients.create(DevelopmentMongoSettings.ownedSettings(settings, codecRegistry)), codecRegistry);
     }
@@ -107,18 +109,20 @@ final class DevelopmentMongoClientFactory {
     /**
      * @param configuration A named configuration
      * @param customizers The settings customizers
+     * @param beanContext The context, which holds the retained configuration of the server
      * @param dependencies Resolves the retained client, as a dependency of this one
      * @return The client of the generation, for the factory that declares it
      */
     static DevelopmentMongoClient namedMongoClient(NamedMongoConfiguration configuration,
                                             List<MongoClientSettingsBuilderCustomizer> customizers,
+                                            BeanContext beanContext,
                                             BeanDependencyResolver dependencies) {
-        if (DevelopmentMongoSettings.isRetainable(configuration, customizers)) {
-            RetainedSyncMongoClient retained = dependencies.getBean(RetainedSyncMongoClient.class, Qualifiers.byName(configuration.getServerName()));
-            return DevelopmentMongoClient.over(retained.client(), DevelopmentMongoSettings.codecRegistry(configuration));
-        }
         MongoClientSettings settings = configuration.buildSettings();
         GenerationCodecRegistry codecRegistry = new GenerationCodecRegistry(settings.getCodecRegistry());
+        if (DevelopmentMongoSettings.isRetainable(configuration, settings, customizers, true, beanContext)) {
+            RetainedSyncMongoClient retained = dependencies.getBean(RetainedSyncMongoClient.class, Qualifiers.byName(configuration.getServerName()));
+            return DevelopmentMongoClient.over(retained.client(), codecRegistry, settings);
+        }
         return DevelopmentMongoClient.owning(MongoClients.create(DevelopmentMongoSettings.ownedSettings(settings, codecRegistry)), codecRegistry);
     }
 

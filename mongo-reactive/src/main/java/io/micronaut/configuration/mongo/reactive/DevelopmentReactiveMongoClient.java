@@ -15,9 +15,11 @@
  */
 package io.micronaut.configuration.mongo.reactive;
 
+import com.mongodb.MongoClientSettings;
 import com.mongodb.reactivestreams.client.MongoClient;
 import com.mongodb.reactivestreams.client.MongoCluster;
 import io.micronaut.configuration.mongo.core.dev.AbstractReactiveGenerationMongoClient;
+import io.micronaut.configuration.mongo.core.dev.DevelopmentMongoSettings;
 import io.micronaut.configuration.mongo.core.dev.GenerationCodecRegistry;
 import io.micronaut.core.annotation.Internal;
 
@@ -40,10 +42,11 @@ final class DevelopmentReactiveMongoClient extends AbstractReactiveGenerationMon
     /**
      * @param retained The retained client
      * @param codecRegistry The codec registry of the generation
+     * @param settings The settings of the generation, whose UUID representation the registry is given
      * @return A client that runs the operations on the retained one with the codecs of the generation
      */
-    static DevelopmentReactiveMongoClient over(MongoClient retained, GenerationCodecRegistry codecRegistry) {
-        return new DevelopmentReactiveMongoClient(retained, retained.withCodecRegistry(codecRegistry), false, codecRegistry);
+    static DevelopmentReactiveMongoClient over(MongoClient retained, GenerationCodecRegistry codecRegistry, MongoClientSettings settings) {
+        return new DevelopmentReactiveMongoClient(retained, retained.withCodecRegistry(DevelopmentMongoSettings.clusterCodecRegistry(codecRegistry, settings)), false, codecRegistry);
     }
 
     /**

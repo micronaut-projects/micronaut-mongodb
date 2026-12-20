@@ -17,6 +17,7 @@ package io.micronaut.configuration.mongo.sync;
 
 import com.mongodb.ClientBulkWriteException;
 import com.mongodb.ClientSessionOptions;
+import com.mongodb.MongoClientSettings;
 import com.mongodb.client.ChangeStreamIterable;
 import com.mongodb.client.ClientSession;
 import com.mongodb.client.ListDatabasesIterable;
@@ -28,6 +29,7 @@ import com.mongodb.client.model.bulk.ClientBulkWriteOptions;
 import com.mongodb.client.model.bulk.ClientBulkWriteResult;
 import com.mongodb.client.model.bulk.ClientNamespacedWriteModel;
 import io.micronaut.configuration.mongo.core.dev.AbstractGenerationMongoClient;
+import io.micronaut.configuration.mongo.core.dev.DevelopmentMongoSettings;
 import io.micronaut.configuration.mongo.core.dev.GenerationCodecRegistry;
 import io.micronaut.core.annotation.Internal;
 import org.bson.Document;
@@ -62,10 +64,11 @@ final class DevelopmentMongoClient extends AbstractGenerationMongoClient<MongoCl
     /**
      * @param retained The retained client
      * @param codecRegistry The codec registry of the generation
+     * @param settings The settings of the generation, whose UUID representation the registry is given
      * @return A client that runs the operations on the retained one with the codecs of the generation
      */
-    static DevelopmentMongoClient over(MongoClient retained, GenerationCodecRegistry codecRegistry) {
-        return new DevelopmentMongoClient(retained, retained.withCodecRegistry(codecRegistry), false, codecRegistry);
+    static DevelopmentMongoClient over(MongoClient retained, GenerationCodecRegistry codecRegistry, MongoClientSettings settings) {
+        return new DevelopmentMongoClient(retained, retained.withCodecRegistry(DevelopmentMongoSettings.clusterCodecRegistry(codecRegistry, settings)), false, codecRegistry);
     }
 
     /**

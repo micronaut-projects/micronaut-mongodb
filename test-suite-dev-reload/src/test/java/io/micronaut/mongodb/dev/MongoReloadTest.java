@@ -255,10 +255,13 @@ class MongoReloadTest {
     private static final String CODEC_PROVIDER = """
         package example;
 
+        import jakarta.inject.Singleton;
         import org.bson.codecs.Codec;
         import org.bson.codecs.configuration.CodecProvider;
         import org.bson.codecs.configuration.CodecRegistry;
 
+        // a bean, whose class no codec is asked for: only the codec type tells it may have built codecs
+        @Singleton
         public class NoCodecs implements CodecProvider {
             @Override
             public <T> Codec<T> get(Class<T> clazz, CodecRegistry registry) {

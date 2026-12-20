@@ -20,7 +20,11 @@ import io.micronaut.configuration.mongo.core.AbstractMongoConfiguration;
 import io.micronaut.configuration.mongo.core.MongoClientSettingsBuilderCustomizer;
 import io.micronaut.configuration.mongo.core.MongoSettings;
 import io.micronaut.configuration.mongo.core.NamedMongoConfiguration;
+import io.micronaut.context.BeanContext;
 import io.micronaut.core.annotation.Internal;
+import io.micronaut.inject.qualifiers.Qualifiers;
+import org.bson.codecs.configuration.CodecRegistries;
+import org.bson.codecs.configuration.CodecRegistry;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -90,15 +94,36 @@ public final class DevelopmentMongoSettings {
     }
 
     /**
+     * Whether a client of the configuration can run on the retained client of its server: it can be retained, and the
+     * retained configuration of the server reproduces the settings the client is created with.
+     *
+     * @param configuration The configuration
+     * @param settings The settings the client is created with
+     * @param customizers The settings customizers, which the configuration received too
+     * @param configured Whether the settings are those the configuration builds, rather than a
+     * {@code MongoClientSettings} bean of the application, which a retained client would not follow
+     * @param beanContext The context, which holds the retained configuration of the server if there is one
+     * @return Whether the client can run on the retained client
+     */
+    public static boolean isRetainable(AbstractMongoConfiguration configuration,
+                                       MongoClientSettings settings,
+                                       List<MongoClientSettingsBuilderCustomizer> customizers,
+                                       boolean configured,
+                                       BeanContext beanContext) {
+        return isRetainable(configuration, customizers, configured)
+            && isReproducedBy(configuration, settings, retainedConfiguration(configuration, beanContext));
+    }
+
+    /**
      * Whether a client retained from the retained configuration connects as a client of the configuration of the
      * generation would: the retained configuration is bound from the values under {@code mongodb}, while the
      * application can supply the configuration of the generation itself, without those values or with settings of
-     * its own.
+     * its own, and a {@code BeanCreatedEventListener} can change the settings built from it.
      *
      * @param configuration The configuration of the generation
-     * @param settings The settings it built
+     * @param settings The settings the client of the generation is created with
      * @param retained The retained configuration of the same server, if there is one
-     * @return Whether a client retained from it has the settings of the configuration, but for the codec registry
+     * @return Whether a client retained from it has those settings, but for the codec registry
      */
     public static boolean isReproducedBy(AbstractMongoConfiguration configuration,
                                          MongoClientSettings settings,
@@ -111,7 +136,7 @@ public final class DevelopmentMongoSettings {
                 return true;
             }
         }
-        LOG.info("The MongoDB client [{}] is created again on each development restart, rather than retained: its configuration has settings that the values under {} do not hold",
+        LOG.info("The MongoDB client [{}] is created again on each development restart, rather than retained: its settings are not those the values under {} build",
             serverName(configuration), MongoSettings.PREFIX);
         return false;
     }
@@ -126,24 +151,16 @@ public final class DevelopmentMongoSettings {
         return retainedSettings(configuration.buildSettings());
     }
 
-    private static MongoClientSettings retainedSettings(MongoClientSettings settings) {
-        return MongoClientSettings.builder(settings)
-            .codecRegistry(MongoClientSettings.getDefaultCodecRegistry())
-            .build();
-    }
-
-    private static String serverName(AbstractMongoConfiguration configuration) {
-        return configuration instanceof NamedMongoConfiguration named ? named.getServerName() : "default";
-    }
-
     /**
-     * The codec registry of the generation for a configuration.
+     * The codec registry a generation runs the operations of a retained client with: its own, with the UUID
+     * representation of its settings, which the driver applies to the registry of a client only as it creates it.
      *
-     * @param configuration The configuration
-     * @return The registry, built anew
+     * @param codecRegistry The codec registry of the generation
+     * @param settings The settings of the generation
+     * @return The registry
      */
-    public static GenerationCodecRegistry codecRegistry(AbstractMongoConfiguration configuration) {
-        return new GenerationCodecRegistry(configuration.buildSettings().getCodecRegistry());
+    public static CodecRegistry clusterCodecRegistry(GenerationCodecRegistry codecRegistry, MongoClientSettings settings) {
+        return CodecRegistries.withUuidRepresentation(codecRegistry, settings.getUuidRepresentation());
     }
 
     /**
@@ -155,5 +172,22 @@ public final class DevelopmentMongoSettings {
      */
     public static MongoClientSettings ownedSettings(MongoClientSettings settings, GenerationCodecRegistry codecRegistry) {
         return MongoClientSettings.builder(settings).codecRegistry(codecRegistry).build();
+    }
+
+    private static @Nullable AbstractRetainedMongoConfiguration retainedConfiguration(AbstractMongoConfiguration configuration, BeanContext beanContext) {
+        if (configuration instanceof NamedMongoConfiguration named) {
+            return beanContext.findBean(RetainedNamedMongoConfiguration.class, Qualifiers.byName(named.getServerName())).orElse(null);
+        }
+        return beanContext.findBean(RetainedDefaultMongoConfiguration.class).orElse(null);
+    }
+
+    private static MongoClientSettings retainedSettings(MongoClientSettings settings) {
+        return MongoClientSettings.builder(settings)
+            .codecRegistry(MongoClientSettings.getDefaultCodecRegistry())
+            .build();
+    }
+
+    private static String serverName(AbstractMongoConfiguration configuration) {
+        return configuration instanceof NamedMongoConfiguration named ? named.getServerName() : "default";
     }
 }

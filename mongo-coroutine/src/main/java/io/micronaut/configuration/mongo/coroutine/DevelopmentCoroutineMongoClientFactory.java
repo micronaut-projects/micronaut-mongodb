@@ -42,7 +42,6 @@ import io.micronaut.inject.qualifiers.Qualifiers;
 import jakarta.inject.Singleton;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Creates the reactive driver clients under the coroutine {@link MongoClient}s that development mode retains, the
@@ -98,8 +97,8 @@ final class DevelopmentCoroutineMongoClientFactory {
     /**
      * @param configuration The default configuration
      * @param customizers The settings customizers
-     * @param retainedConfiguration The values under {@code mongodb} the retained client is built from, absent when
-     * the application supplies the default configuration without them
+     * @param beanContext Finds the values under {@code mongodb} the retained client is built from, absent when the
+     * application supplies the default configuration without them
      * @param dependencies Resolves the retained client, as a dependency of this one
      * @return The driver client of the generation, which the coroutine client wraps
      */
@@ -109,13 +108,12 @@ final class DevelopmentCoroutineMongoClientFactory {
     @Bean(preDestroy = "close", typed = {DevelopmentCoroutineDriverClient.class, GenerationMongoClient.class})
     DevelopmentCoroutineDriverClient driverClient(DefaultMongoConfiguration configuration,
                                                   List<MongoClientSettingsBuilderCustomizer> customizers,
-                                                  Optional<RetainedDefaultMongoConfiguration> retainedConfiguration,
+                                                  BeanContext beanContext,
                                                   BeanDependencyResolver dependencies) {
         MongoClientSettings settings = configuration.buildSettings();
-        if (DevelopmentMongoSettings.isRetainable(configuration, customizers)
-            && DevelopmentMongoSettings.isReproducedBy(configuration, settings, retainedConfiguration.orElse(null))) {
+        if (DevelopmentMongoSettings.isRetainable(configuration, settings, customizers, true, beanContext)) {
             RetainedCoroutineMongoClient retained = dependencies.getBean(RetainedCoroutineMongoClient.class);
-            return DevelopmentCoroutineDriverClient.over(retained.client(), new GenerationCodecRegistry(settings.getCodecRegistry()));
+            return DevelopmentCoroutineDriverClient.over(retained.client(), new GenerationCodecRegistry(settings.getCodecRegistry()), settings);
         }
         return own(settings);
     }
@@ -136,14 +134,9 @@ final class DevelopmentCoroutineMongoClientFactory {
                                                        BeanContext beanContext,
                                                        BeanDependencyResolver dependencies) {
         MongoClientSettings settings = configuration.buildSettings();
-        String server = configuration.getServerName();
-        RetainedNamedMongoConfiguration retainedConfiguration = beanContext
-            .findBean(RetainedNamedMongoConfiguration.class, Qualifiers.byName(server))
-            .orElse(null);
-        if (DevelopmentMongoSettings.isRetainable(configuration, customizers)
-            && DevelopmentMongoSettings.isReproducedBy(configuration, settings, retainedConfiguration)) {
-            RetainedCoroutineMongoClient retained = dependencies.getBean(RetainedCoroutineMongoClient.class, Qualifiers.byName(server));
-            return DevelopmentCoroutineDriverClient.over(retained.client(), new GenerationCodecRegistry(settings.getCodecRegistry()));
+        if (DevelopmentMongoSettings.isRetainable(configuration, settings, customizers, true, beanContext)) {
+            RetainedCoroutineMongoClient retained = dependencies.getBean(RetainedCoroutineMongoClient.class, Qualifiers.byName(configuration.getServerName()));
+            return DevelopmentCoroutineDriverClient.over(retained.client(), new GenerationCodecRegistry(settings.getCodecRegistry()), settings);
         }
         return own(settings);
     }

@@ -27,6 +27,8 @@ import com.mongodb.connection.ClusterDescription
 import com.mongodb.connection.ClusterType
 import io.micronaut.configuration.mongo.core.dev.GenerationCodecRegistry
 import org.bson.Document
+import org.bson.UuidRepresentation
+import org.bson.codecs.UuidCodec
 import org.bson.codecs.configuration.CodecRegistry
 import spock.lang.Specification
 
@@ -51,11 +53,15 @@ class DevelopmentMongoClientSpec extends Specification {
         GenerationCodecRegistry codecs = new GenerationCodecRegistry(MongoClientSettings.defaultCodecRegistry)
 
         when:
-        DevelopmentMongoClient client = DevelopmentMongoClient.over(retained.proxy as MongoClient, codecs)
+        DevelopmentMongoClient client = DevelopmentMongoClient.over(retained.proxy as MongoClient, codecs,
+            MongoClientSettings.builder().uuidRepresentation(UuidRepresentation.STANDARD).build())
 
-        then:
+        then: "the cluster resolves the codecs of the generation, with the UUID representation of its settings"
         retained.calls*.name == ['withCodecRegistry']
-        retained.calls[0].args[0].is(codecs)
+        CodecRegistry given = retained.calls[0].args[0] as CodecRegistry
+        given.get(Integer) != null
+        codecs.isRequested(Integer.name)
+        (given.get(UUID) as UuidCodec).uuidRepresentation == UuidRepresentation.STANDARD
         cluster.calls*.name == SETTINGS
 
         when:
