@@ -44,7 +44,7 @@ import java.util.function.Supplier;
  * @since 6.3.0
  */
 @Internal
-public abstract class AbstractGenerationMongoClient<K, D> implements GenerationMongoClient {
+public abstract non-sealed class AbstractGenerationMongoClient<K, D> implements GenerationMongoClient {
 
     private final GenerationCodecRegistry codecs;
     private final @Nullable Runnable close;

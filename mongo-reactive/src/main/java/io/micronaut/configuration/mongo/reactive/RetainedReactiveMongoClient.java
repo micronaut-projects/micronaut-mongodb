@@ -16,7 +16,7 @@
 package io.micronaut.configuration.mongo.reactive;
 
 import com.mongodb.reactivestreams.client.MongoClient;
-import io.micronaut.configuration.mongo.core.dev.RetainedMongoClient;
+import io.micronaut.configuration.mongo.core.dev.AbstractRetainedMongoClient;
 import io.micronaut.core.annotation.Internal;
 
 /**
@@ -27,26 +27,12 @@ import io.micronaut.core.annotation.Internal;
  * @since 6.3.0
  */
 @Internal
-final class RetainedReactiveMongoClient implements RetainedMongoClient {
-
-    private final MongoClient client;
+final class RetainedReactiveMongoClient extends AbstractRetainedMongoClient<MongoClient> {
 
     /**
      * @param client The driver client
      */
     RetainedReactiveMongoClient(MongoClient client) {
-        this.client = client;
-    }
-
-    /**
-     * @return The driver client
-     */
-    MongoClient client() {
-        return client;
-    }
-
-    @Override
-    public void close() {
-        client.close();
+        super(client, client::close);
     }
 }

@@ -27,7 +27,7 @@ import io.micronaut.core.annotation.Internal;
  * @since 6.3.0
  */
 @Internal
-public interface GenerationMongoClient {
+public sealed interface GenerationMongoClient permits AbstractGenerationMongoClient {
 
     /**
      * @param className The name of a class
