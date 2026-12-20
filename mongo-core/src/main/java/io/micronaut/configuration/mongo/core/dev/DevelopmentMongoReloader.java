@@ -74,7 +74,8 @@ import java.util.stream.Stream;
  *     <li>A change under {@code mongodb} applied in place recreates the retained clients, the clients of the
  *     generation, those over a retained client and those a generation creates and owns, and the default
  *     {@link MongoClientSettings}, from the rebound configuration. When one of them stays live with the previous
- *     values, as in a context that does not track bean dependencies, the change requires a restart. A change that
+ *     values, as in a context that does not track bean dependencies or for settings the application registered at
+ *     runtime, which the context cannot create anew, the change requires a restart. A change that
  *     restarts the application releases the retained clients, as {@code @Retain} declares.</li>
  * </ul>
  *
@@ -248,7 +249,8 @@ final class DevelopmentMongoReloader {
      * @param types The types
      * @param reason Why, for the log
      * @return Whether none of them is still live as it was: each was recreated, or destroyed with one recreated before
-     * it
+     * it. A singleton registered at runtime cannot be created anew, and may have been built from the values that
+     * changed, so it is left as it is and the result is false
      */
     private boolean recreate(List<Class<?>> types, String reason) {
         if (!(beanContext instanceof WatchableBeanContext context)) {
@@ -256,18 +258,24 @@ final class DevelopmentMongoReloader {
         }
         // taken first: recreating one destroys the beans that received it, as the graph records them
         List<Object> beans = new ArrayList<>();
+        boolean refreshed = true;
         for (Class<?> type : types) {
             for (BeanRegistration<?> registration : beanContext.getActiveBeanRegistrations(type)) {
-                if (isOfGeneration(registration.bean()) && !isRegisteredAtRuntime(registration)) {
+                if (!isOfGeneration(registration.bean())) {
+                    continue;
+                }
+                if (isRegisteredAtRuntime(registration)) {
+                    LOG.debug("The MongoDB bean {} was registered at runtime and cannot be created again: {}", registration.getBeanDefinition(), reason);
+                    refreshed = false;
+                } else {
                     add(beans, registration.bean());
                 }
             }
         }
         if (beans.isEmpty()) {
-            return true;
+            return refreshed;
         }
         LOG.debug("Recreating the MongoDB beans {}: {}", types, reason);
-        boolean refreshed = true;
         for (Object bean : beans) {
             // false for a bean destroyed with one recreated before it, and for all of them in a context that does
             // not track bean dependencies, which leaves them live
@@ -289,7 +297,8 @@ final class DevelopmentMongoReloader {
 
     /**
      * Whether the bean is a singleton the application registered at runtime, such as its own
-     * {@link MongoClientSettings}: the context cannot create it anew, and it holds nothing the reload changed.
+     * {@link MongoClientSettings}: the context cannot create it anew, though its supplier may have read the values
+     * that changed.
      */
     private static boolean isRegisteredAtRuntime(BeanRegistration<?> registration) {
         return registration.getBeanDefinition() instanceof RuntimeBeanDefinition<?>;

@@ -90,7 +90,8 @@ instead. The default server and each entry under `mongodb.servers` get a driver 
 built from the application's current classes. For the Kotlin coroutine `MongoClient`, development mode keeps the
 reactive driver client the coroutine client wraps, and each restart creates a new coroutine client over it. A change
 under `mongodb` that development mode applies without a restart creates the clients again from the changed values. If
-the application context can't create them again, the change restarts the application.
+the application context can't create them again, for example because the application registered its
+`MongoClientSettings` at runtime, the change restarts the application.
 
 Each restart creates and closes a client of its own, as outside development mode, when:
 

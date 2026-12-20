@@ -626,6 +626,36 @@ class MongoReloadTest {
     }
 
     @Test
+    void aRemovedListenerIsNoLongerCalledAndTheClientRunsOnARetainedClient() throws Exception {
+        String collection = "books-listener-removed";
+        try (ReloadHarness harness = ReloadHarness.inDirectory(project)) {
+            MongoDb.getProperties().forEach(harness::property);
+            harness.source("example.Book", BOOK_FIRST);
+            harness.source("example.CountingListener", LISTENER);
+            harness.source("example.BookRepository", firstRepository(collection, "", ""));
+            harness.start();
+            drop(harness.context(), collection);
+            invoke(repository(harness.context()), "save", "one");
+            assertTrue(retained(harness.context()).isEmpty(), "a listener of the application is not kept by a retained client");
+            Object listener = harness.context().getBean(type(harness.context(), "example.CountingListener"));
+            int started = invoke(listener, "started");
+            assertTrue(started > 0);
+
+            // the listener removed: the application restarts without it
+            harness.deleteSource("example.CountingListener");
+            harness.reload();
+            assertEquals(2, harness.generation());
+            // taken after the restart: closing the client of the first generation sends it a last command
+            int closed = invoke(listener, "started");
+            assertTrue(closed >= started);
+            invoke(repository(harness.context()), "save", "two");
+            assertEquals(List.of("one", "two"), invoke(repository(harness.context()), "titles"));
+            assertEquals(closed, (Integer) invoke(listener, "started"), "the removed listener is not called by the new client");
+            assertFalse(retained(harness.context()).isEmpty(), "with no listener, the client runs on a retained client");
+        }
+    }
+
+    @Test
     void aNamedClientACommandListenerAppliesToIsCreatedByEachGeneration() throws Exception {
         String collection = "books-named-listener";
         try (ReloadHarness harness = ReloadHarness.inDirectory(project)) {

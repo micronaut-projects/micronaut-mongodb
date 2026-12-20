@@ -21,12 +21,12 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.event.CommandListener;
 import com.mongodb.event.CommandStartedEvent;
-import io.micronaut.configuration.mongo.core.DefaultMongoConfiguration;
 import io.micronaut.configuration.mongo.core.dev.RetainedMongoClient;
 import io.micronaut.context.ApplicationContext;
 import io.micronaut.context.ApplicationContextBuilder;
 import io.micronaut.context.BeanRegistration;
 import io.micronaut.context.BeanWatchNotifier;
+import io.micronaut.context.RuntimeBeanDefinition;
 import io.micronaut.context.env.DevelopmentMode;
 import io.micronaut.context.env.PropertySource;
 import io.micronaut.context.event.BeanCreatedEventListener;
@@ -111,7 +111,7 @@ class MongoConfigurationReloadTest {
     }
 
     @Test
-    void aListenerDefinitionAddedOrRemovedInPlaceRecreatesTheClientsOfTheSameContext() {
+    void aListenerDefinitionAddedInPlaceRecreatesTheClientsOfTheSameContext() {
         try (ApplicationContext context = builder(Map.of()).start()) {
             MongoClient client = context.getBean(MongoClient.class);
             client.getDatabase("admin").runCommand(new Document("ping", 1));
@@ -128,13 +128,9 @@ class MongoConfigurationReloadTest {
             assertNotSame(client, withListener, "the client is created again for the added listener");
             withListener.getDatabase("admin").runCommand(new Document("ping", 1));
             assertTrue(listener.started.get() > 0, "the added listener receives the next command");
-
-            // its removal is followed too: the configuration and the client are created again
-            Object configuration = context.getBean(DefaultMongoConfiguration.class);
-            ((BeanWatchNotifier) context).notifyDefinitionChange(List.of(definition), List.of());
-            assertNotSame(configuration, context.getBean(DefaultMongoConfiguration.class), "the configuration is created again");
-            assertNotSame(withListener, context.getBean(MongoClient.class), "the client is created again for the removed listener");
             assertEquals(retained, retained(context), "the retained client, which received no listener, stays");
+            // a removed definition is followed by a restart of the application, as MongoReloadTest covers: the context
+            // has no way to retire a definition in place
         }
     }
 
@@ -156,20 +152,25 @@ class MongoConfigurationReloadTest {
     }
 
     @Test
-    void aChangeInPlaceIsAppliedWhenTheApplicationRegisteredItsOwnSettings() {
-        String uri = MongoDb.getProperties().get("mongodb.uri");
-        String changedUri = otherHost(uri);
-        MongoClientSettings settings = MongoClientSettings.builder().applyConnectionString(new ConnectionString(uri)).build();
-        try (ApplicationContext context = builder(Map.of()).singletons(settings).start()) {
+    void aChangeInPlaceRequiresARestartWhenSettingsTheApplicationRegisteredAtRuntimeReadTheChangedValues() {
+        String changedUri = otherHost(MongoDb.getProperties().get("mongodb.uri"));
+        try (ApplicationContext context = builder(Map.of()).build()) {
+            // settings the application supplies through a definition of its own, from the values under mongodb
+            context.registerBeanDefinition(RuntimeBeanDefinition.builder(MongoClientSettings.class, () -> MongoClientSettings.builder()
+                .applyConnectionString(new ConnectionString(context.getRequiredProperty("mongodb.uri", String.class)))
+                .build()).singleton(true).replaces(MongoClientSettings.class).build());
+            context.start();
             MongoClient client = context.getBean(MongoClient.class);
             client.getDatabase("admin").runCommand(new Document("ping", 1));
+            MongoClientSettings settings = context.getBean(MongoClientSettings.class);
+            assertTrue(context.findBeanRegistration(settings).orElseThrow().getBeanDefinition() instanceof RuntimeBeanDefinition<?>,
+                "the client uses the settings of the application");
 
-            // the settings of the application are not built from the values under mongodb, and the context cannot
-            // create them anew: they are left as they are, and the client created with them is created again
+            // the context cannot create the settings anew, so the client could only be created again with the
+            // previous URI: the change requires a restart
             RefreshResult result = change(context, changedUri);
-            assertFalse(result.requiresRestart(), "the settings of the application do not keep the change from being applied");
+            assertTrue(result.requiresRestart(), "settings registered at runtime cannot follow the change");
             assertSame(settings, context.getBean(MongoClientSettings.class));
-            assertNotSame(client, context.getBean(MongoClient.class));
         }
     }
 
