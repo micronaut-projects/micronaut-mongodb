@@ -18,6 +18,7 @@ package io.micronaut.mongodb.dev;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.internal.MongoClientImpl;
 import io.micronaut.configuration.mongo.core.DefaultMongoConfiguration;
+import io.micronaut.configuration.mongo.core.dev.AbstractRetainedMongoClient;
 import io.micronaut.configuration.mongo.core.dev.RetainedMongoClient;
 import io.micronaut.context.ApplicationContext;
 import io.micronaut.context.BeanWatchNotifier;
@@ -170,9 +171,10 @@ class MongoReloadTest {
         import jakarta.inject.Singleton;
 
         @Singleton
-        public class Note {
+        public class Note implements Texted {
             private String text;
 
+            @Override
             public String getText() {
                 return text;
             }
@@ -180,6 +182,14 @@ class MongoReloadTest {
             public void setText(String text) {
                 this.text = text;
             }
+        }
+        """;
+
+    private static final String TEXTED = """
+        package example;
+
+        public interface Texted {
+            String getText();
         }
         """;
 
@@ -399,6 +409,7 @@ class MongoReloadTest {
         try (ReloadHarness harness = ReloadHarness.inDirectory(project)) {
             MongoDb.getProperties().forEach(harness::property);
             harness.source("example.Book", BOOK_FIRST);
+            harness.source("example.Texted", TEXTED);
             harness.source("example.Note", NOTE);
             harness.source("example.BookRepository", firstRepository(collection, "", ""));
             harness.start();
@@ -411,6 +422,22 @@ class MongoReloadTest {
             // a bean changed in place: the context recreates it, the clients stay
             changedInPlace(harness, "example.BookRepository");
             assertSame(client, harness.context().getBean(MongoClient.class));
+
+            // an interface of a bean changed in place: it is no bean the context recreates, so the client beans build
+            // their codecs again
+            changedInPlace(harness, "example.Texted");
+            assertNotSame(client, harness.context().getBean(MongoClient.class), "an interface of a bean is not a bean");
+            client = harness.context().getBean(MongoClient.class);
+            harness.context().getBean(MongoClient.class).getCodecRegistry().get(type(harness.context(), "example.Note"));
+
+            // a class of which the application registered a singleton at runtime, changed in place: the context cannot
+            // create the singleton anew, so the client beans build their codecs again
+            harness.context().registerSingleton(type(harness.context(), "example.Book").getDeclaredConstructor().newInstance());
+            assertSame(client, harness.context().getBean(MongoClient.class));
+            changedInPlace(harness, "example.Book");
+            assertNotSame(client, harness.context().getBean(MongoClient.class), "a singleton registered at runtime is not recreated");
+            client = harness.context().getBean(MongoClient.class);
+            harness.context().getBean(MongoClient.class).getCodecRegistry().get(type(harness.context(), "example.Note"));
 
             // a bean class a codec was built for, changed in place: the client beans build their codecs again
             changedInPlace(harness, "example.Note");
@@ -756,13 +783,7 @@ class MongoReloadTest {
     }
 
     private static Object driverClient(RetainedMongoClient retained) {
-        try {
-            Method client = retained.getClass().getDeclaredMethod("client");
-            client.setAccessible(true);
-            return client.invoke(retained);
-        } catch (ReflectiveOperationException e) {
-            throw new AssertionError("Cannot read the driver client of " + retained, e);
-        }
+        return ((AbstractRetainedMongoClient<?>) retained).client();
     }
 
     private static boolean isClosed(Object driverClient) {

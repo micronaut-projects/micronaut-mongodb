@@ -27,7 +27,7 @@ import io.micronaut.core.annotation.Internal;
  * @since 6.3.0
  */
 @Internal
-public interface RetainedMongoClient extends AutoCloseable {
+public sealed interface RetainedMongoClient extends AutoCloseable permits AbstractRetainedMongoClient {
 
     /**
      * Closes the driver client.

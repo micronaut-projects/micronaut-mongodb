@@ -55,18 +55,6 @@ public final class DevelopmentMongoSettings {
     }
 
     /**
-     * Whether a client of the configuration can be retained across a restart: no command listener, connection pool
-     * listener or settings customizer applies to it.
-     *
-     * @param configuration The configuration
-     * @param customizers The settings customizers, which the configuration received too
-     * @return Whether the client can be retained
-     */
-    public static boolean isRetainable(AbstractMongoConfiguration configuration, List<MongoClientSettingsBuilderCustomizer> customizers) {
-        return isRetainable(configuration, customizers, true);
-    }
-
-    /**
      * Whether a client of the configuration can be retained across a restart: its settings are those the configuration
      * builds, and no command listener, connection pool listener or settings customizer applies to it.
      *
@@ -76,9 +64,9 @@ public final class DevelopmentMongoSettings {
      * {@code MongoClientSettings} bean of the application, which a retained client would not follow
      * @return Whether the client can be retained
      */
-    public static boolean isRetainable(AbstractMongoConfiguration configuration,
-                                       List<MongoClientSettingsBuilderCustomizer> customizers,
-                                       boolean configured) {
+    private static boolean isRetainable(AbstractMongoConfiguration configuration,
+                                        List<MongoClientSettingsBuilderCustomizer> customizers,
+                                        boolean configured) {
         String server = serverName(configuration);
         if (!configured) {
             LOG.info("The MongoDB client [{}] is created again on each development restart, rather than retained: the application declares the MongoClientSettings it is created with", server);
@@ -125,9 +113,9 @@ public final class DevelopmentMongoSettings {
      * @param retained The retained configuration of the same server, if there is one
      * @return Whether a client retained from it has those settings, but for the codec registry
      */
-    public static boolean isReproducedBy(AbstractMongoConfiguration configuration,
-                                         MongoClientSettings settings,
-                                         @Nullable AbstractRetainedMongoConfiguration retained) {
+    private static boolean isReproducedBy(AbstractMongoConfiguration configuration,
+                                          MongoClientSettings settings,
+                                          @Nullable AbstractRetainedMongoConfiguration retained) {
         if (retained != null) {
             MongoClientSettings expected = retainedSettings(retained);
             MongoClientSettings actual = retainedSettings(settings);
