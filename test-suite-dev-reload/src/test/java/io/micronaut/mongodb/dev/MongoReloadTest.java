@@ -588,11 +588,10 @@ class MongoReloadTest {
     }
 
     @Test
-    void aRetiredLoaderKeepsTheRetainedClientsWhenABuilderWithoutDiscriminatorCacheReplacesTheDefault() throws Exception {
+    void aRetiredLoaderRecreatesTheConfigurationsWhenABuilderOfTheApplicationReplacesTheDefault() throws Exception {
         String collection = "books-retired-replaced";
         try (ReloadHarness harness = ReloadHarness.inDirectory(project)) {
             MongoDb.getProperties().forEach(harness::property);
-            harness.property("mongodb.package-names", "example");
             harness.source("example.Book", BOOK_FIRST);
             harness.source("example.PojoCodecRegistryBuilder", CODEC_REGISTRY_BUILDER);
             harness.source("example.BookRepository", firstRepository(collection, "", ""));
@@ -601,14 +600,17 @@ class MongoReloadTest {
             invoke(repository(harness.context()), "save", "one");
             List<RetainedMongoClient> retained = retained(harness.context());
             assertEquals(2, retained.size());
+            Object configuration = harness.context().getBean(DefaultMongoConfiguration.class);
             Object client = harness.context().getBean(MongoClient.class);
 
-            // no discriminator cache to drop: the configurations and the retained clients stay, the client beans of
-            // the generation build their codecs again
+            // a builder of the application may cache any class of the retired loader: the configuration is recreated,
+            // with a builder of its own, even without packages. The retained clients, built from configurations of
+            // their own, stay open
             retiredLoader(harness);
+            assertNotSame(configuration, harness.context().getBean(DefaultMongoConfiguration.class));
+            assertNotSame(client, harness.context().getBean(MongoClient.class));
             assertEquals(retained.size(), retained(harness.context()).size());
             assertTrue(retained(harness.context()).containsAll(retained), "the retained clients are kept");
-            assertNotSame(client, harness.context().getBean(MongoClient.class));
             for (RetainedMongoClient retainedClient : retained) {
                 Object driverClient = driverClient(retainedClient);
                 if (driverClient instanceof MongoClientImpl) {

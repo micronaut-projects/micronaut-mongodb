@@ -129,6 +129,57 @@ class MongoCoroutineReloadTest {
         }
         """;
 
+    private static final String LISTENER = """
+        package example;
+
+        import com.mongodb.event.CommandListener;
+        import com.mongodb.event.CommandStartedEvent;
+        import jakarta.inject.Singleton;
+
+        import java.util.concurrent.atomic.AtomicInteger;
+
+        @Singleton
+        public class CountingListener implements CommandListener {
+            private final AtomicInteger started = new AtomicInteger();
+
+            @Override
+            public void commandStarted(CommandStartedEvent event) {
+                started.incrementAndGet();
+            }
+
+            public int started() {
+                return started.get();
+            }
+        }
+        """;
+
+    private static final String CONFIGURATION_FACTORY = """
+        package example;
+
+        import io.micronaut.configuration.mongo.core.CodecRegistryBuilder;
+        import io.micronaut.configuration.mongo.core.DefaultMongoConfiguration;
+        import io.micronaut.context.annotation.Factory;
+        import io.micronaut.context.annotation.Replaces;
+        import io.micronaut.context.annotation.Value;
+        import io.micronaut.runtime.ApplicationConfiguration;
+        import jakarta.inject.Singleton;
+
+        @Factory
+        public class MongoConfigurationFactory {
+            @Singleton
+            @Replaces(DefaultMongoConfiguration.class)
+            DefaultMongoConfiguration mongoConfiguration(ApplicationConfiguration application,
+                                                         CodecRegistryBuilder codecRegistryBuilder,
+                                                         @Value("${test.mongo-uri}") String uri) {
+                DefaultMongoConfiguration configuration = new DefaultMongoConfiguration(application);
+                configuration.setUri(uri);
+                configuration.setCodecRegistryBuilder(codecRegistryBuilder);
+                %s
+                return configuration;
+            }
+        }
+        """;
+
     @TempDir
     Path project;
 
@@ -148,6 +199,7 @@ class MongoCoroutineReloadTest {
             // the reactive driver client under the coroutine client, which holds none of the application
             List<RetainedMongoClient> retained = retained(harness.context());
             assertEquals(1, retained.size(), "a retained client for the coroutine client");
+            assertEquals(retained, retainedDefault(harness.context()), "the retained client of the default server");
             Object firstClient = harness.context().getBean(MongoClient.class);
 
             harness.source("example.Book", BOOK_SECOND);
@@ -221,6 +273,96 @@ class MongoCoroutineReloadTest {
             assertEquals(List.of("one by null", "two by second"), invoke(repository(harness.context()), "titles"));
             ReloadTck.assertRetiredGenerationsCollected(harness);
         }
+    }
+
+    @Test
+    void aCoroutineClientACommandListenerAppliesToIsCreatedByEachGeneration() throws Exception {
+        String collection = "coroutine-books-listener";
+        try (ReloadHarness harness = ReloadHarness.inDirectory(project)) {
+            MongoDb.getProperties().forEach(harness::property);
+            harness.source("example.Book", BOOK_FIRST);
+            harness.source("example.CountingListener", LISTENER);
+            harness.source("example.BookRepository", firstRepository(collection));
+            harness.start();
+            invoke(repository(harness.context()), "drop");
+            invoke(repository(harness.context()), "save", "one");
+            assertTrue(retained(harness.context()).isEmpty(), "a listener of the application is not kept by a retained client");
+            Object firstListener = listener(harness.context());
+            assertTrue((Integer) invoke(firstListener, "started") > 0, "the listener of the first generation is called");
+
+            harness.source("example.Book", BOOK_SECOND);
+            harness.source("example.BookRepository", secondRepository(collection));
+            harness.reload();
+            assertEquals(2, harness.generation());
+            // counted once the client of the first generation, which may end its sessions as it closes, is closed
+            int firstStarted = invoke(firstListener, "started");
+            invoke(repository(harness.context()), "save", "two");
+            assertEquals(List.of("one by null", "two by second"), invoke(repository(harness.context()), "titles"));
+
+            // the client of the second generation calls the listener of its generation only
+            assertTrue(retained(harness.context()).isEmpty(), "no coroutine driver client is retained");
+            assertTrue((Integer) invoke(listener(harness.context()), "started") > 0, "the listener of the second generation is called");
+            assertEquals(firstStarted, (Integer) invoke(firstListener, "started"), "the listener of the first generation is no longer called");
+            firstListener = null;
+            ReloadTck.assertRetiredGenerationsCollected(harness);
+        }
+    }
+
+    @Test
+    void aDefaultConfigurationOfTheApplicationWithoutTheMongodbValuesIsCreatedByEachGeneration() throws Exception {
+        String collection = "coroutine-books-supplied";
+        try (ReloadHarness harness = ReloadHarness.inDirectory(project)) {
+            // the values under mongodb name a server only: the default configuration is the one of the application
+            String uri = MongoDb.getProperties().get("mongodb.uri");
+            harness.property("mongodb.servers.alpha.uri", uri);
+            harness.property("test.mongo-uri", uri);
+            assertCreatedByEachGeneration(harness, collection, CONFIGURATION_FACTORY.formatted(""));
+        }
+    }
+
+    @Test
+    void aDefaultConfigurationOfTheApplicationWithSettingsOfItsOwnIsCreatedByEachGeneration() throws Exception {
+        String collection = "coroutine-books-supplied-settings";
+        try (ReloadHarness harness = ReloadHarness.inDirectory(project)) {
+            // the values under mongodb do not hold the pool size the configuration of the application sets
+            MongoDb.getProperties().forEach(harness::property);
+            harness.property("test.mongo-uri", MongoDb.getProperties().get("mongodb.uri"));
+            assertCreatedByEachGeneration(harness, collection, CONFIGURATION_FACTORY.formatted("configuration.getPoolSettings().maxSize(7);"));
+        }
+    }
+
+    private static void assertCreatedByEachGeneration(ReloadHarness harness, String collection, String configurationFactory) throws Exception {
+        harness.source("example.Book", BOOK_FIRST);
+        harness.source("example.MongoConfigurationFactory", configurationFactory);
+        harness.source("example.BookRepository", firstRepository(collection));
+        harness.start();
+        invoke(repository(harness.context()), "drop");
+        invoke(repository(harness.context()), "save", "one");
+        assertTrue(retainedDefault(harness.context()).isEmpty(), "a retained client would not have the settings of the configuration");
+
+        harness.source("example.Book", BOOK_SECOND);
+        harness.source("example.BookRepository", secondRepository(collection));
+        harness.reload();
+        assertEquals(2, harness.generation());
+        invoke(repository(harness.context()), "save", "two");
+        assertEquals(List.of("one by null", "two by second"), invoke(repository(harness.context()), "titles"));
+        assertTrue(retainedDefault(harness.context()).isEmpty(), "no coroutine driver client of the default server is retained");
+        ReloadTck.assertRetiredGenerationsCollected(harness);
+    }
+
+    private static List<RetainedMongoClient> retainedDefault(ApplicationContext context) {
+        // the one of the default server is the primary one: a named server may have one of its own
+        List<RetainedMongoClient> beans = new ArrayList<>();
+        for (BeanRegistration<RetainedMongoClient> registration : context.getActiveBeanRegistrations(RetainedMongoClient.class)) {
+            if (registration.bean().getClass().getSimpleName().contains("Coroutine") && registration.getBeanDefinition().isPrimary()) {
+                beans.add(registration.bean());
+            }
+        }
+        return beans;
+    }
+
+    private static Object listener(ApplicationContext context) {
+        return context.getBean(type(context, "example.CountingListener"));
     }
 
     private static String firstRepository(String collection) {

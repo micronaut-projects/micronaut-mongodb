@@ -18,12 +18,15 @@ package io.micronaut.configuration.mongo.core.dev;
 import com.mongodb.MongoClientSettings;
 import io.micronaut.configuration.mongo.core.AbstractMongoConfiguration;
 import io.micronaut.configuration.mongo.core.MongoClientSettingsBuilderCustomizer;
+import io.micronaut.configuration.mongo.core.MongoSettings;
 import io.micronaut.configuration.mongo.core.NamedMongoConfiguration;
 import io.micronaut.core.annotation.Internal;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Decides whether development mode retains a MongoDB client, and builds the settings of a retained one.
@@ -72,7 +75,7 @@ public final class DevelopmentMongoSettings {
     public static boolean isRetainable(AbstractMongoConfiguration configuration,
                                        List<MongoClientSettingsBuilderCustomizer> customizers,
                                        boolean configured) {
-        String server = configuration instanceof NamedMongoConfiguration named ? named.getServerName() : "default";
+        String server = serverName(configuration);
         if (!configured) {
             LOG.info("The MongoDB client [{}] is created again on each development restart, rather than retained: the application declares the MongoClientSettings it is created with", server);
             return false;
@@ -87,15 +90,50 @@ public final class DevelopmentMongoSettings {
     }
 
     /**
+     * Whether a client retained from the retained configuration connects as a client of the configuration of the
+     * generation would: the retained configuration is bound from the values under {@code mongodb}, while the
+     * application can supply the configuration of the generation itself, without those values or with settings of
+     * its own.
+     *
+     * @param configuration The configuration of the generation
+     * @param settings The settings it built
+     * @param retained The retained configuration of the same server, if there is one
+     * @return Whether a client retained from it has the settings of the configuration, but for the codec registry
+     */
+    public static boolean isReproducedBy(AbstractMongoConfiguration configuration,
+                                         MongoClientSettings settings,
+                                         @Nullable AbstractRetainedMongoConfiguration retained) {
+        if (retained != null) {
+            MongoClientSettings expected = retainedSettings(retained);
+            MongoClientSettings actual = retainedSettings(settings);
+            // the settings do not compare their observability settings
+            if (expected.equals(actual) && Objects.equals(expected.getObservabilitySettings(), actual.getObservabilitySettings())) {
+                return true;
+            }
+        }
+        LOG.info("The MongoDB client [{}] is created again on each development restart, rather than retained: its configuration has settings that the values under {} do not hold",
+            serverName(configuration), MongoSettings.PREFIX);
+        return false;
+    }
+
+    /**
      * The settings of a retained client: those of the configuration, with the default codec registry of the driver.
      *
      * @param configuration The configuration, a {@link RetainedDefaultMongoConfiguration} or a {@link RetainedNamedMongoConfiguration}
      * @return The settings, which hold nothing of the generation
      */
     public static MongoClientSettings retainedSettings(AbstractMongoConfiguration configuration) {
-        return MongoClientSettings.builder(configuration.buildSettings())
+        return retainedSettings(configuration.buildSettings());
+    }
+
+    private static MongoClientSettings retainedSettings(MongoClientSettings settings) {
+        return MongoClientSettings.builder(settings)
             .codecRegistry(MongoClientSettings.getDefaultCodecRegistry())
             .build();
+    }
+
+    private static String serverName(AbstractMongoConfiguration configuration) {
+        return configuration instanceof NamedMongoConfiguration named ? named.getServerName() : "default";
     }
 
     /**

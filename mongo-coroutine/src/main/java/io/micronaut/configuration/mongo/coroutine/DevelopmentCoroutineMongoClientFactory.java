@@ -28,6 +28,7 @@ import io.micronaut.configuration.mongo.core.dev.GenerationCodecRegistry;
 import io.micronaut.configuration.mongo.core.dev.GenerationMongoClient;
 import io.micronaut.configuration.mongo.core.dev.RetainedDefaultMongoConfiguration;
 import io.micronaut.configuration.mongo.core.dev.RetainedNamedMongoConfiguration;
+import io.micronaut.context.BeanContext;
 import io.micronaut.context.BeanDependencyResolver;
 import io.micronaut.context.annotation.Bean;
 import io.micronaut.context.annotation.EachBean;
@@ -41,6 +42,7 @@ import io.micronaut.inject.qualifiers.Qualifiers;
 import jakarta.inject.Singleton;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Creates the reactive driver clients under the coroutine {@link MongoClient}s that development mode retains, the
@@ -55,7 +57,8 @@ import java.util.List;
  * with the codecs of that generation; it is the {@link GenerationMongoClient} the development reloader recreates when
  * a class its codecs may be built from changes in place, and the coroutine client, which received it, is recreated
  * with it. A client that command listeners, connection pool listeners or settings customizers apply to is not
- * retained, but created by each generation, as outside development mode. No shutdown delay applies in development
+ * retained, but created by each generation, as outside development mode, and so is a client whose configuration the
+ * application supplies with settings the values under {@code mongodb} do not hold, or without them. No shutdown delay applies in development
  * mode.</p>
  *
  * @author graemerocher
@@ -95,6 +98,8 @@ final class DevelopmentCoroutineMongoClientFactory {
     /**
      * @param configuration The default configuration
      * @param customizers The settings customizers
+     * @param retainedConfiguration The values under {@code mongodb} the retained client is built from, absent when
+     * the application supplies the default configuration without them
      * @param dependencies Resolves the retained client, as a dependency of this one
      * @return The driver client of the generation, which the coroutine client wraps
      */
@@ -104,17 +109,22 @@ final class DevelopmentCoroutineMongoClientFactory {
     @Bean(preDestroy = "close", typed = {DevelopmentCoroutineDriverClient.class, GenerationMongoClient.class})
     DevelopmentCoroutineDriverClient driverClient(DefaultMongoConfiguration configuration,
                                                   List<MongoClientSettingsBuilderCustomizer> customizers,
+                                                  Optional<RetainedDefaultMongoConfiguration> retainedConfiguration,
                                                   BeanDependencyResolver dependencies) {
-        if (DevelopmentMongoSettings.isRetainable(configuration, customizers)) {
+        MongoClientSettings settings = configuration.buildSettings();
+        if (DevelopmentMongoSettings.isRetainable(configuration, customizers)
+            && DevelopmentMongoSettings.isReproducedBy(configuration, settings, retainedConfiguration.orElse(null))) {
             RetainedCoroutineMongoClient retained = dependencies.getBean(RetainedCoroutineMongoClient.class);
-            return DevelopmentCoroutineDriverClient.over(retained.client(), DevelopmentMongoSettings.codecRegistry(configuration));
+            return DevelopmentCoroutineDriverClient.over(retained.client(), new GenerationCodecRegistry(settings.getCodecRegistry()));
         }
-        return own(configuration);
+        return own(settings);
     }
 
     /**
      * @param configuration A named configuration
      * @param customizers The settings customizers
+     * @param beanContext Finds the values of the named server the retained client is built from, absent when the
+     * application supplies the named configuration without them
      * @param dependencies Resolves the retained client, as a dependency of this one
      * @return The driver client of the generation, which the coroutine client wraps
      */
@@ -123,12 +133,19 @@ final class DevelopmentCoroutineMongoClientFactory {
     @Bean(preDestroy = "close", typed = {DevelopmentCoroutineDriverClient.class, GenerationMongoClient.class})
     DevelopmentCoroutineDriverClient namedDriverClient(NamedMongoConfiguration configuration,
                                                        List<MongoClientSettingsBuilderCustomizer> customizers,
+                                                       BeanContext beanContext,
                                                        BeanDependencyResolver dependencies) {
-        if (DevelopmentMongoSettings.isRetainable(configuration, customizers)) {
-            RetainedCoroutineMongoClient retained = dependencies.getBean(RetainedCoroutineMongoClient.class, Qualifiers.byName(configuration.getServerName()));
-            return DevelopmentCoroutineDriverClient.over(retained.client(), DevelopmentMongoSettings.codecRegistry(configuration));
+        MongoClientSettings settings = configuration.buildSettings();
+        String server = configuration.getServerName();
+        RetainedNamedMongoConfiguration retainedConfiguration = beanContext
+            .findBean(RetainedNamedMongoConfiguration.class, Qualifiers.byName(server))
+            .orElse(null);
+        if (DevelopmentMongoSettings.isRetainable(configuration, customizers)
+            && DevelopmentMongoSettings.isReproducedBy(configuration, settings, retainedConfiguration)) {
+            RetainedCoroutineMongoClient retained = dependencies.getBean(RetainedCoroutineMongoClient.class, Qualifiers.byName(server));
+            return DevelopmentCoroutineDriverClient.over(retained.client(), new GenerationCodecRegistry(settings.getCodecRegistry()));
         }
-        return own(configuration);
+        return own(settings);
     }
 
     /**
@@ -156,8 +173,7 @@ final class DevelopmentCoroutineMongoClientFactory {
         ));
     }
 
-    private static DevelopmentCoroutineDriverClient own(AbstractMongoConfiguration configuration) {
-        MongoClientSettings settings = configuration.buildSettings();
+    private static DevelopmentCoroutineDriverClient own(MongoClientSettings settings) {
         GenerationCodecRegistry codecRegistry = new GenerationCodecRegistry(settings.getCodecRegistry());
         return DevelopmentCoroutineDriverClient.owning(
             MongoClients.create(DevelopmentMongoSettings.ownedSettings(settings, codecRegistry), DefaultCoroutineMongoClientFactory.DRIVER_INFORMATION),
