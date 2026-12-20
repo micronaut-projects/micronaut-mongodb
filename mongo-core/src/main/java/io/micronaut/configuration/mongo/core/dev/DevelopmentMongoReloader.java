@@ -227,20 +227,7 @@ final class DevelopmentMongoReloader {
         }
         // taken first: recreating one destroys the beans that received it, as the graph records them
         List<Object> beans = new ArrayList<>();
-        boolean refreshed = true;
-        for (Class<?> type : types) {
-            for (BeanRegistration<?> registration : beanContext.getActiveBeanRegistrations(type)) {
-                if (!isOfGeneration(registration.bean())) {
-                    continue;
-                }
-                if (isRegisteredAtRuntime(registration)) {
-                    LOG.debug("The MongoDB bean {} was registered at runtime and cannot be created again: {}", registration.getBeanDefinition(), reason);
-                    refreshed = false;
-                } else {
-                    add(beans, registration.bean());
-                }
-            }
-        }
+        boolean refreshed = collect(types, beans, reason);
         if (beans.isEmpty()) {
             return refreshed;
         }
@@ -253,6 +240,32 @@ final class DevelopmentMongoReloader {
             }
         }
         return refreshed;
+    }
+
+    /**
+     * Collects the singletons of the types the context has created that a recreation can create anew.
+     *
+     * @param types The types
+     * @param beans Receives the beans to recreate
+     * @param reason Why, for the log
+     * @return Whether none of them is a singleton registered at runtime, which cannot be created anew
+     */
+    private boolean collect(List<Class<?>> types, List<Object> beans, String reason) {
+        boolean recreatable = true;
+        for (Class<?> type : types) {
+            for (BeanRegistration<?> registration : beanContext.getActiveBeanRegistrations(type)) {
+                if (!isOfGeneration(registration.bean())) {
+                    continue;
+                }
+                if (isRegisteredAtRuntime(registration)) {
+                    LOG.debug("The MongoDB bean {} was registered at runtime and cannot be created again: {}", registration.getBeanDefinition(), reason);
+                    recreatable = false;
+                } else {
+                    add(beans, registration.bean());
+                }
+            }
+        }
+        return recreatable;
     }
 
     /**
