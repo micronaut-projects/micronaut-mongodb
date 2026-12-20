@@ -150,9 +150,9 @@ final class DevelopmentMongoReloader {
      * generation asked a codec for, a bean class included, or a class of no bean the context holds, such as a
      * document class a POJO or a Micronaut Serialization codec may encode. A bean that changes is otherwise recreated
      * by the context, with the beans that received it. The class is redefined in place, as no classloader is
-     * retired, so it is the one the definitions of the context name. A superclass or an interface of a bean, and a
-     * singleton the application registered at runtime, are not beans the context recreates, so the lookup matches
-     * the definitions of the class itself only.
+     * retired, so it is the one the definitions of the context name. A superclass or an interface of a bean, a bean a
+     * factory method produces, and a singleton the application registered at runtime are not beans the context
+     * recreates for a change of the class, so the lookup matches the definitions the class itself declares only.
      */
     private boolean mayBeEncoded(String className, ClassLoader loader) {
         Class<?> type;
@@ -370,9 +370,9 @@ final class DevelopmentMongoReloader {
     }
 
     /**
-     * Selects the beans of the type itself, or of a proxy the context generated for it, rather than of a subtype, that
-     * the context can create anew: not a singleton registered at runtime. A record, so that the lookups of the context
-     * cache one entry per type.
+     * Selects the beans the type itself declares, or a proxy generated for it: not those of a subtype, of a factory
+     * method that produces the type, or registered at runtime, which declare none. A record, so that the lookups of
+     * the context cache one entry per type.
      *
      * @param type The type
      * @param <T> The type
@@ -389,11 +389,12 @@ final class DevelopmentMongoReloader {
         }
 
         private boolean isOfType(BeanType<T> candidate) {
-            if (candidate instanceof RuntimeBeanDefinition<?>) {
+            if (!(candidate instanceof BeanDefinition<T> definition)) {
                 return false;
             }
-            Class<?> beanType = candidate.getBeanType();
-            return beanType == type || beanType.getSuperclass() == type && beanType.getSimpleName().startsWith("$");
+            Class<?> declaringType = definition.getDeclaringType().orElse(null);
+            return declaringType == type
+                || declaringType != null && declaringType.getSuperclass() == type && declaringType.getSimpleName().startsWith("$");
         }
     }
 

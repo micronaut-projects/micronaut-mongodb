@@ -185,6 +185,23 @@ class MongoReloadTest {
         }
         """;
 
+    private static final String BOOK_FACTORY = """
+        package example;
+
+        import io.micronaut.context.annotation.Factory;
+        import jakarta.inject.Named;
+        import jakarta.inject.Singleton;
+
+        @Factory
+        public class BookFactory {
+            @Singleton
+            @Named("sample")
+            public Book sampleBook() {
+                return new Book();
+            }
+        }
+        """;
+
     private static final String TEXTED = """
         package example;
 
@@ -411,6 +428,7 @@ class MongoReloadTest {
             harness.source("example.Book", BOOK_FIRST);
             harness.source("example.Texted", TEXTED);
             harness.source("example.Note", NOTE);
+            harness.source("example.BookFactory", BOOK_FACTORY);
             harness.source("example.BookRepository", firstRepository(collection, "", ""));
             harness.start();
             drop(harness.context(), collection);
@@ -430,12 +448,13 @@ class MongoReloadTest {
             client = harness.context().getBean(MongoClient.class);
             harness.context().getBean(MongoClient.class).getCodecRegistry().get(type(harness.context(), "example.Note"));
 
-            // a class of which the application registered a singleton at runtime, changed in place: the context cannot
-            // create the singleton anew, so the client beans build their codecs again
+            // a class of which a factory method produces a bean and the application registered a singleton at runtime,
+            // changed in place: the class declares neither, which the context does not recreate for its change, so the
+            // client beans build their codecs again
             harness.context().registerSingleton(type(harness.context(), "example.Book").getDeclaredConstructor().newInstance());
             assertSame(client, harness.context().getBean(MongoClient.class));
             changedInPlace(harness, "example.Book");
-            assertNotSame(client, harness.context().getBean(MongoClient.class), "a singleton registered at runtime is not recreated");
+            assertNotSame(client, harness.context().getBean(MongoClient.class), "a factory product or a runtime singleton is not a bean of the class");
             client = harness.context().getBean(MongoClient.class);
             harness.context().getBean(MongoClient.class).getCodecRegistry().get(type(harness.context(), "example.Note"));
 
