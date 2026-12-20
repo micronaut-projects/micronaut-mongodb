@@ -21,6 +21,7 @@ import io.micronaut.configuration.mongo.core.DefaultMongoConfiguration;
 import io.micronaut.configuration.mongo.core.MongoClientCloser;
 import io.micronaut.configuration.mongo.core.MongoClientSettingsBuilderCustomizer;
 import io.micronaut.configuration.mongo.core.MongoSettings;
+import io.micronaut.context.BeanContext;
 import io.micronaut.context.BeanDependencyResolver;
 import io.micronaut.context.annotation.Bean;
 import io.micronaut.context.annotation.Factory;
@@ -74,6 +75,7 @@ public class DefaultReactiveMongoClientFactory {
      *
      * @param configuration The default configuration
      * @param customizers The settings customizers
+     * @param beanContext The context, which holds the retained configuration of the server
      * @param dependencies Resolves the retained client, as a dependency of this one
      * @return The client of the generation
      */
@@ -83,7 +85,8 @@ public class DefaultReactiveMongoClientFactory {
     @Singleton
     DevelopmentReactiveMongoClient developmentMongoClient(DefaultMongoConfiguration configuration,
                                                           List<MongoClientSettingsBuilderCustomizer> customizers,
+                                                          BeanContext beanContext,
                                                           BeanDependencyResolver dependencies) {
-        return DevelopmentReactiveMongoClientFactory.mongoClient(configuration, customizers, dependencies);
+        return DevelopmentReactiveMongoClientFactory.mongoClient(configuration, customizers, beanContext, dependencies);
     }
 }

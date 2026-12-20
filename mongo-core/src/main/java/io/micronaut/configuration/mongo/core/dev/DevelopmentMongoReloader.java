@@ -64,8 +64,11 @@ import java.util.stream.Stream;
  *     customizer definition registered or removed recreates the MongoDB configurations, which received them, and so
  *     everything built from them. The retained clients are built from configurations of their own, which receive
  *     none of these, and stay as they are.</li>
- *     <li>A change under {@code mongodb} applied in place recreates the retained clients from the rebound
- *     configuration. A change that restarts the application releases them, as {@code @Retain} declares.</li>
+ *     <li>A change under {@code mongodb} applied in place recreates the retained clients, the clients of the
+ *     generation, those over a retained client and those a generation creates and owns, and the default
+ *     {@link MongoClientSettings}, from the rebound configuration. When one of them stays live with the previous
+ *     values, as in a context that does not track bean dependencies, the change requires a restart. A change that
+ *     restarts the application releases the retained clients, as {@code @Retain} declares.</li>
  * </ul>
  *
  * <p>A change that restarts the application is ignored: the next context builds its codecs from its own classes. Each
@@ -212,10 +215,12 @@ final class DevelopmentMongoReloader {
      *
      * @param types The types
      * @param reason Why, for the log
+     * @return Whether none of them is still live as it was: each was recreated, or destroyed with one recreated before
+     * it
      */
-    private void recreate(List<Class<?>> types, String reason) {
+    private boolean recreate(List<Class<?>> types, String reason) {
         if (!(beanContext instanceof WatchableBeanContext context)) {
-            return;
+            return false;
         }
         // taken first: recreating one destroys the beans that received it, as the graph records them
         List<Object> beans = new ArrayList<>();
@@ -227,14 +232,18 @@ final class DevelopmentMongoReloader {
             }
         }
         if (beans.isEmpty()) {
-            return;
+            return true;
         }
         LOG.debug("Recreating the MongoDB beans {}: {}", types, reason);
+        boolean refreshed = true;
         for (Object bean : beans) {
             // false for a bean destroyed with one recreated before it, and for all of them in a context that does
-            // not track bean dependencies
-            context.recreate(bean);
+            // not track bean dependencies, which leaves them live
+            if (!context.recreate(bean) && beanContext.findBeanRegistration(bean).isPresent()) {
+                refreshed = false;
+            }
         }
+        return refreshed;
     }
 
     /**
@@ -266,7 +275,10 @@ final class DevelopmentMongoReloader {
     }
 
     /**
-     * Recreates the retained clients from the configuration rebound in place.
+     * Recreates the clients and the default settings from the configuration rebound in place: the retained clients,
+     * and the clients of the generation, those over a retained client and those that own a driver client of their own,
+     * which a listener or a customizer keeps from being retained. A change that leaves one of them live with the
+     * previous values requires a restart.
      */
     private final class ConfigurationChangeWatcher implements ReloadingConfigurationWatcher, Ordered {
         @Override
@@ -274,8 +286,9 @@ final class DevelopmentMongoReloader {
             if (change.initial()) {
                 return Outcome.IGNORED;
             }
-            recreate(List.of(RetainedMongoClient.class), "the configuration under " + MongoSettings.PREFIX + " changed");
-            return Outcome.APPLIED;
+            boolean refreshed = recreate(List.of(RetainedMongoClient.class, MongoClientSettings.class, GenerationMongoClient.class),
+                "the configuration under " + MongoSettings.PREFIX + " changed");
+            return refreshed ? Outcome.APPLIED : Outcome.REQUIRES_RESTART;
         }
 
         @Override
