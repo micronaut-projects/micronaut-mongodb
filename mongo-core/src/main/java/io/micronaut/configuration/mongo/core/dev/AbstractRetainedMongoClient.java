@@ -18,8 +18,8 @@ package io.micronaut.configuration.mongo.core.dev;
 import io.micronaut.core.annotation.Internal;
 
 /**
- * What the retained clients of the synchronous, the reactive and the coroutine modules have in common: the driver
- * client they hold, which neither driver shares a type for, and its closing.
+ * What the retained clients of the client modules have in common: the driver client they hold, which the
+ * synchronous and the reactive drivers share no type for, and its closing.
  *
  * @param <C> The driver client type
  * @author graemerocher
