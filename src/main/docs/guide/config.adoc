@@ -81,15 +81,15 @@ The graceful shutdown grace period must be greater than or equal to
 
 ===== Development Mode
 
-`mongodb.shutdown-delay` does not apply in development mode. When development mode restarts the application, it
-closes the clients of the old application context immediately, without a delay.
+`mongodb.shutdown-delay` does not apply to the synchronous and reactive clients in development mode. When development
+mode restarts the application, it closes those clients of the old application context immediately, without a delay.
 
-Development mode keeps the MongoDB driver clients, with their connection pools and server monitors, across a restart
+Development mode keeps their MongoDB driver clients, with their connection pools and server monitors, across a restart
 instead. The default server and each entry under `mongodb.servers` get a driver client that lasts until a value under
 `mongodb` changes. Each restart creates new client beans on top of that driver client, with codecs built from the
 application's current classes. A change under `mongodb` that development mode applies without a restart creates the
-clients again from the changed values. If the application context can't create them again, the change restarts the
-application.
+clients again from the changed values. If the application context can't create them again, for example because the
+application registered its `MongoClientSettings` at runtime, the change restarts the application.
 
 Each restart creates and closes a client of its own, as outside development mode, when:
 
