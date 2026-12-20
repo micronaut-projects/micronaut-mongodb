@@ -48,3 +48,8 @@ class SerdeableBook {
 class OtherSerdeableBook {
     String title
 }
+
+@Serdeable
+class DeserializableBook {
+    String title
+}

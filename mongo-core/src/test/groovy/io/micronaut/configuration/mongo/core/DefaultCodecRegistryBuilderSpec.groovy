@@ -15,6 +15,7 @@
  */
 package io.micronaut.configuration.mongo.core
 
+import io.micronaut.configuration.mongo.core.codecs.DeserializableBook
 import io.micronaut.configuration.mongo.core.codecs.DiscriminatedAnimal
 import io.micronaut.configuration.mongo.core.codecs.DiscriminatedCat
 import io.micronaut.configuration.mongo.core.codecs.OtherSerdeableBook
@@ -93,17 +94,18 @@ class DefaultCodecRegistryBuilderSpec extends Specification {
     }
 
     void "with packages only the serdeable types the environment finds in them have a codec"() {
-        given:
+        given: "each scan finds a type the other does not"
         DefaultMongoConfiguration configuration = configuration(['example'])
         configuration.useSerde = true
         Environment environment = Stub() {
             scan(Serdeable.Serializable, 'example') >> { Stream.of(SerdeableBook) }
-            scan(Serdeable.Deserializable, 'example') >> { Stream.of(SerdeableBook) }
+            scan(Serdeable.Deserializable, 'example') >> { Stream.of(DeserializableBook) }
         }
         CodecRegistry registry = build(configuration, environment)
 
-        expect:
+        expect: "the types of both scans have a codec"
         registry.get(SerdeableBook) != null
+        registry.get(DeserializableBook) != null
 
         when:
         registry.get(OtherSerdeableBook)
