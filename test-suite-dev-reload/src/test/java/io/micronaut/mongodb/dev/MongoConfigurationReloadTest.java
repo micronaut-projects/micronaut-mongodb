@@ -21,6 +21,7 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.event.CommandListener;
 import com.mongodb.event.CommandStartedEvent;
+import io.micronaut.configuration.mongo.core.DefaultMongoConfiguration;
 import io.micronaut.configuration.mongo.core.dev.RetainedMongoClient;
 import io.micronaut.context.ApplicationContext;
 import io.micronaut.context.ApplicationContextBuilder;
@@ -57,6 +58,8 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * configuration in place, as a changed configuration file does in development mode.
  */
 class MongoConfigurationReloadTest {
+
+    private static final int CHANGED_POOL_SIZE = 7;
 
     @Test
     void theClientsOverRetainedClientsWriteUuidsWithTheConfiguredRepresentation() {
@@ -104,7 +107,9 @@ class MongoConfigurationReloadTest {
 
             // a context that does not track bean dependencies recreates nothing: the client stays with the previous
             // values, so the change cannot be applied in place
-            RefreshResult result = change(context, otherHost(uri));
+            RefreshResult result = change(context, withMaxPoolSize(uri));
+            assertEquals(CHANGED_POOL_SIZE, context.getBean(DefaultMongoConfiguration.class).buildSettings().getConnectionPoolSettings().getMaxSize(),
+                "the configuration is rebound with settings the client does not have");
             assertTrue(result.requiresRestart(), "the client could not be created again");
             assertSame(client, context.getBean(MongoClient.class));
         }
@@ -153,7 +158,7 @@ class MongoConfigurationReloadTest {
 
     @Test
     void aChangeInPlaceRequiresARestartWhenSettingsTheApplicationRegisteredAtRuntimeReadTheChangedValues() {
-        String changedUri = otherHost(MongoDb.getProperties().get("mongodb.uri"));
+        String changedUri = withMaxPoolSize(MongoDb.getProperties().get("mongodb.uri"));
         try (ApplicationContext context = builder(Map.of()).build()) {
             // settings the application supplies through a definition of its own, from the values under mongodb
             context.registerBeanDefinition(RuntimeBeanDefinition.builder(MongoClientSettings.class, () -> MongoClientSettings.builder()
@@ -186,6 +191,14 @@ class MongoConfigurationReloadTest {
         ConfigurationRefresher refresher = context.getBean(ConfigurationRefresher.class);
         context.getEnvironment().addPropertySource(PropertySource.of("changed", Map.of("mongodb.uri", uri), Integer.MAX_VALUE));
         return refresher.refresh();
+    }
+
+    /**
+     * The URI of the same server with a pool size of its own, which the configuration keeps in the settings it builds,
+     * wherever the server runs.
+     */
+    private static String withMaxPoolSize(String uri) {
+        return uri + (uri.contains("?") ? "&" : "?") + "maxPoolSize=" + CHANGED_POOL_SIZE;
     }
 
     /**
