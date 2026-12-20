@@ -24,6 +24,7 @@ import io.micronaut.configuration.mongo.core.MongoClientSettingsBuilderCustomize
 import io.micronaut.configuration.mongo.core.MongoSettings;
 import io.micronaut.context.BeanContext;
 import io.micronaut.context.BeanRegistration;
+import io.micronaut.context.RuntimeBeanDefinition;
 import io.micronaut.context.Qualifier;
 import io.micronaut.context.WatchableBeanContext;
 import io.micronaut.context.annotation.Context;
@@ -226,7 +227,7 @@ final class DevelopmentMongoReloader {
         List<Object> beans = new ArrayList<>();
         for (Class<?> type : types) {
             for (BeanRegistration<?> registration : beanContext.getActiveBeanRegistrations(type)) {
-                if (isOfGeneration(registration.bean())) {
+                if (isOfGeneration(registration.bean()) && !isRegisteredAtRuntime(registration)) {
                     add(beans, registration.bean());
                 }
             }
@@ -253,6 +254,14 @@ final class DevelopmentMongoReloader {
      */
     private static boolean isOfGeneration(Object bean) {
         return !(bean instanceof AbstractRetainedMongoConfiguration);
+    }
+
+    /**
+     * Whether the bean is a singleton the application registered at runtime, such as its own
+     * {@link MongoClientSettings}: the context cannot create it anew, and it holds nothing the reload changed.
+     */
+    private static boolean isRegisteredAtRuntime(BeanRegistration<?> registration) {
+        return registration.getBeanDefinition() instanceof RuntimeBeanDefinition<?>;
     }
 
     private static void add(List<Object> beans, Object bean) {

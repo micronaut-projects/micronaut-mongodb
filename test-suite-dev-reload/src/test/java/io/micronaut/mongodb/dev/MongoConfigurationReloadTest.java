@@ -155,6 +155,24 @@ class MongoConfigurationReloadTest {
         }
     }
 
+    @Test
+    void aChangeInPlaceIsAppliedWhenTheApplicationRegisteredItsOwnSettings() {
+        String uri = MongoDb.getProperties().get("mongodb.uri");
+        String changedUri = otherHost(uri);
+        MongoClientSettings settings = MongoClientSettings.builder().applyConnectionString(new ConnectionString(uri)).build();
+        try (ApplicationContext context = builder(Map.of()).singletons(settings).start()) {
+            MongoClient client = context.getBean(MongoClient.class);
+            client.getDatabase("admin").runCommand(new Document("ping", 1));
+
+            // the settings of the application are not built from the values under mongodb, and the context cannot
+            // create them anew: they are left as they are, and the client created with them is created again
+            RefreshResult result = change(context, changedUri);
+            assertFalse(result.requiresRestart(), "the settings of the application do not keep the change from being applied");
+            assertSame(settings, context.getBean(MongoClientSettings.class));
+            assertNotSame(client, context.getBean(MongoClient.class));
+        }
+    }
+
     private static ApplicationContextBuilder builder(Map<String, String> properties) {
         Map<String, Object> all = new HashMap<>(MongoDb.getProperties());
         all.putAll(properties);
