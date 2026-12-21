@@ -3,10 +3,6 @@ plugins {
     id "io.micronaut.minimal.application"
 }
 
-repositories {
-    mavenCentral()
-}
-
 configurations.configureEach {
     resolutionStrategy.preferProjectModules()
 }
