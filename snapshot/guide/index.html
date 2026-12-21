@@ -24,7 +24,7 @@
         }
     </script>
     <style type="text/css">
-        .lang-java { display: block }; .lang-python { display: block }; .lang-kotlin { display: block }; .lang-groovy { display: block }; .lang-scala { display: block }; 
+        
     </style>
 </head>
 
@@ -111,13 +111,13 @@
         <h1>Micronaut MongoDB</h1>
         <p></p>
         <p>Integration between Micronaut and MongoDB</p>
-        <p><strong>Version:</strong> 6.2.1-SNAPSHOT </p>
+        <p><strong>Version:</strong> 6.3.0-SNAPSHOT </p>
     </div>
     
 <h1 id="introduction"><a class="anchor" href="#introduction"></a>1 Introduction</h1>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-mongodb/edit/6.2.x/src/main/docs/guide/introduction.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-mongodb/edit/6.3.x/src/main/docs/guide/introduction.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -143,7 +143,7 @@
 <h1 id="releaseHistory"><a class="anchor" href="#releaseHistory"></a>2 Release History</h1>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-mongodb/edit/6.2.x/src/main/docs/guide/releaseHistory.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-mongodb/edit/6.3.x/src/main/docs/guide/releaseHistory.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -159,7 +159,7 @@
 <h1 id="breaks"><a class="anchor" href="#breaks"></a>3 Breaking Changes</h1>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-mongodb/edit/6.2.x/src/main/docs/guide/breaks.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-mongodb/edit/6.3.x/src/main/docs/guide/breaks.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -178,7 +178,7 @@
 <h1 id="setup"><a class="anchor" href="#setup"></a>4 Setting up the Mongo Driver</h1>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-mongodb/edit/6.2.x/src/main/docs/guide/setup.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-mongodb/edit/6.3.x/src/main/docs/guide/setup.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -252,7 +252,8 @@ runtime = [
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">mongodb = {uri = "mongodb://username:password@localhost:27017/databaseName"}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[mongodb]
+uri = "mongodb://username:password@localhost:27017/databaseName"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -365,7 +366,7 @@ runtime = [
 <h1 id="config"><a class="anchor" href="#config"></a>5 Configuring the Mongo Driver</h1>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-mongodb/edit/6.2.x/src/main/docs/guide/config.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-mongodb/edit/6.3.x/src/main/docs/guide/config.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -398,7 +399,12 @@ mongodb.connectionPool.maxSize=20</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">mongodb = {uri = "mongodb://localhost:27017/app", readConcern = "majority", connectionPool = {maxSize = 20}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[mongodb]
+uri = "mongodb://localhost:27017/app"
+readConcern = "majority"
+
+[mongodb.connectionPool]
+maxSize = 20</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -629,7 +635,11 @@ mongodb.cluster.maxWaitQueueSize=5</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">mongodb = {uri = "mongodb://localhost:27017/app", cluster = {maxWaitQueueSize = 5}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[mongodb]
+uri = "mongodb://localhost:27017/app"
+
+[mongodb.cluster]
+maxWaitQueueSize = 5</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -694,7 +704,8 @@ mongodb.cluster.maxWaitQueueSize=5</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">mongodb = {package-names = ["example.animals"]}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[mongodb]
+package-names = ["example.animals"]</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -724,25 +735,6 @@ mongodb.cluster.maxWaitQueueSize=5</code></pre>
 </div>
 </div>
 </div>
-</div>
-<div class="sect3">
-<h4 id="_applications_without_packages">Applications without packages</h4>
-<div class="paragraph">
-<p><code>mongodb.package-names</code> defaults to the packages of the application&#8217;s environment. A context can have none, for example one built with <code>deducePackage(false)</code>. Without any packages:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>With <code>mongodb.use-serde</code>, every introspected <code>@Serdeable</code> type has a codec.</p>
-</li>
-<li>
-<p>With MongoDB POJO codecs, every introspected <code>@BsonDiscriminator</code> type is registered.</p>
-</li>
-<li>
-<p>With <code>mongodb.automatic-class-models</code> set to <code>false</code>, the MongoDB <code>PojoCodecProvider</code> creates no codec for any other POJO, because nothing names it. List its packages in <code>mongodb.package-names</code>: they match exactly, so include each subpackage. A <code>Codec</code> or <code>CodecRegistry</code> bean of the application still provides a codec for it.</p>
-</li>
-</ul>
-</div>
 <div class="paragraph">
 <p>To keep MongoDB clients available briefly for deferred shutdown work triggered by
 <a href="../api/io/micronaut/runtime/event/ApplicationShutdownEvent.html">ApplicationShutdownEvent</a> listeners, enable Micronaut graceful
@@ -770,8 +762,12 @@ mongodb:
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {lifecycle = {graceful-shutdown = {enabled = true, grace-period = "5s"}}}
-mongodb = {shutdown-delay = "1s"}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.lifecycle.graceful-shutdown]
+enabled = true
+grace-period = "5s"
+
+[mongodb]
+shutdown-delay = "1s"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -853,7 +849,8 @@ mongodb {
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">mongodb = {servers = {another = {uri = "mongodb://localhost:27018"}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[mongodb.servers.another]
+uri = "mongodb://localhost:27018"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -989,7 +986,7 @@ class NamedClientService {
 <h1 id="testing"><a class="anchor" href="#testing"></a>6 MongoDB and Testing</h1>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-mongodb/edit/6.2.x/src/main/docs/guide/testing.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-mongodb/edit/6.3.x/src/main/docs/guide/testing.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -1016,7 +1013,7 @@ def setupSpec() {
 <h1 id="repository"><a class="anchor" href="#repository"></a>7 Repository</h1>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-mongodb/edit/6.2.x/src/main/docs/guide/repository.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-mongodb/edit/6.3.x/src/main/docs/guide/repository.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
