@@ -15,12 +15,17 @@
  */
 package io.micronaut.mongodb.dev;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import com.mongodb.ConnectionString;
 import com.mongodb.MongoClientSettings;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.event.CommandListener;
 import com.mongodb.event.CommandStartedEvent;
+import io.micronaut.configuration.mongo.core.CodecRegistryBuilder;
 import io.micronaut.configuration.mongo.core.DefaultMongoConfiguration;
 import io.micronaut.configuration.mongo.core.dev.RetainedMongoClient;
 import io.micronaut.context.ApplicationContext;
@@ -31,18 +36,24 @@ import io.micronaut.context.RuntimeBeanDefinition;
 import io.micronaut.context.env.DevelopmentMode;
 import io.micronaut.context.env.PropertySource;
 import io.micronaut.context.event.BeanCreatedEventListener;
+import io.micronaut.context.reload.ClassChange;
+import io.micronaut.context.reload.ClassChangeEvent;
+import io.micronaut.context.reload.ReloadStrategy;
 import io.micronaut.inject.BeanDefinition;
 import io.micronaut.mongodb.testcontainers.MongoDb;
 import io.micronaut.runtime.context.scope.refresh.ConfigurationRefresher;
 import io.micronaut.runtime.context.scope.refresh.RefreshResult;
 import org.bson.Document;
+import org.bson.codecs.configuration.CodecRegistry;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 import reactor.core.publisher.Mono;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -179,11 +190,42 @@ class MongoConfigurationReloadTest {
         }
     }
 
+    @Test
+    void aRetiredLoaderWarnsOfABuilderRegisteredAtRuntimeThatKeepsItsCache() {
+        CodecRegistry registry = MongoClientSettings.getDefaultCodecRegistry();
+        CodecRegistryBuilder codecs = configuration -> registry;
+        Logger logger = (Logger) LoggerFactory.getLogger("io.micronaut.configuration.mongo.core.dev.DevelopmentMongoReloader");
+        ListAppender<ILoggingEvent> log = new ListAppender<>();
+        log.start();
+        logger.addAppender(log);
+        try (ApplicationContext context = ApplicationContext.builder().properties(properties(Map.of())).build()) {
+            context.registerSingleton(CodecRegistryBuilder.class, codecs);
+            context.start();
+            MongoClient client = context.getBean(MongoClient.class);
+            List<RetainedMongoClient> retained = retained(context);
+
+            context.publishEvent(new ClassChangeEvent(this, Set.of(new ClassLoader(getClass().getClassLoader()) { }), context.getClassLoader(),
+                List.of(new ClassChange("example.Book", ClassChange.Kind.MODIFIED)), ReloadStrategy.RELOAD));
+            assertNotSame(client, context.getBean(MongoClient.class));
+            assertEquals(retained, retained(context));
+            // the context can only hand back the same instance, and a watcher cannot ask for a restart
+            assertSame(codecs, context.getBean(DefaultMongoConfiguration.class).getCodecRegistryBuilder());
+            assertEquals(1, log.list.stream().filter(event -> event.getLevel() == Level.WARN
+                && event.getFormattedMessage().contains("restart the application")).count());
+        } finally {
+            logger.detachAppender(log);
+        }
+    }
+
     private static ApplicationContextBuilder builder(Map<String, String> properties) {
+        return ApplicationContext.builder().properties(properties(properties));
+    }
+
+    private static Map<String, Object> properties(Map<String, String> properties) {
         Map<String, Object> all = new HashMap<>(MongoDb.getProperties());
         all.putAll(properties);
         all.put(DevelopmentMode.PROPERTY, "true");
-        return ApplicationContext.builder().properties(all);
+        return all;
     }
 
     private static RefreshResult change(ApplicationContext context, String uri) {

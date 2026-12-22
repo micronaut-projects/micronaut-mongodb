@@ -20,8 +20,8 @@ dependencies {
     testImplementation(projects.testSuiteUtils)
     testImplementation(platform(mnTest.boms.testcontainers))
     testImplementation(libs.testcontainers.mongodb)
+    testImplementation(mnLogging.logback.classic)
     testImplementation(mnTest.junit.jupiter.api)
     testRuntimeOnly(mnTest.junit.jupiter.engine)
     testRuntimeOnly(mnTest.junit.platform.launcher)
-    testRuntimeOnly(mnLogging.logback.classic)
 }

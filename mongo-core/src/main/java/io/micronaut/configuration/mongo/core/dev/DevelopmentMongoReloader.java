@@ -188,6 +188,10 @@ final class DevelopmentMongoReloader {
      * loader. A builder that is a singleton is recreated itself, with the configurations that received it, which
      * would otherwise receive the same instance again. The retained clients, built from configurations of their own,
      * stay either way.
+     *
+     * <p>One the context cannot create anew, such as a builder registered at runtime, keeps what it cached until the
+     * application restarts, which a watcher of class changes has no way to ask for: a warning says so. The
+     * development runtime of Micronaut retires a classloader only when it restarts the application.</p>
      */
     private void recreateCodecCaches() {
         if (!(beanContext instanceof WatchableBeanContext context)) {
@@ -195,7 +199,7 @@ final class DevelopmentMongoReloader {
         }
         // taken first, the builders before the configurations: recreating a builder destroys those that received it
         List<Object> beans = new ArrayList<>();
-        collect(List.of(CodecRegistryBuilder.class), beans, "a reload retired a classloader");
+        boolean recreatable = collect(List.of(CodecRegistryBuilder.class), beans, "a reload retired a classloader");
         for (BeanRegistration<AbstractMongoConfiguration> registration : beanContext.getActiveBeanRegistrations(AbstractMongoConfiguration.class)) {
             AbstractMongoConfiguration configuration = registration.bean();
             if (isOfGeneration(configuration) && mayCacheClasses(configuration)) {
@@ -205,8 +209,8 @@ final class DevelopmentMongoReloader {
         if (!beans.isEmpty()) {
             LOG.debug("Recreating the MongoDB codec registry builders and configurations that may cache classes: a reload retired a classloader");
         }
-        for (Object bean : beans) {
-            context.recreate(bean);
+        if (!recreateAll(context, beans) || !recreatable) {
+            LOG.warn("A MongoDB codec registry builder or configuration could not be created again after a reload retired a classloader, and may keep codecs of the previous classes: restart the application");
         }
     }
 
@@ -241,6 +245,16 @@ final class DevelopmentMongoReloader {
             return refreshed;
         }
         LOG.debug("Recreating the MongoDB beans {}: {}", types, reason);
+        return recreateAll(context, beans) && refreshed;
+    }
+
+    /**
+     * @param context The context
+     * @param beans The beans to recreate, in order
+     * @return Whether none of them is still live as it was
+     */
+    private boolean recreateAll(WatchableBeanContext context, List<Object> beans) {
+        boolean refreshed = true;
         for (Object bean : beans) {
             // false for a bean destroyed with one recreated before it, and for all of them in a context that does
             // not track bean dependencies, which leaves them live
