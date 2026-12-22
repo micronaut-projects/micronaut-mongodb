@@ -25,6 +25,7 @@ import com.mongodb.connection.SslSettings;
 import com.mongodb.event.CommandListener;
 import com.mongodb.event.ConnectionPoolListener;
 import io.micronaut.context.env.Environment;
+import io.micronaut.core.annotation.Internal;
 import io.micronaut.core.util.StringUtils;
 import io.micronaut.runtime.ApplicationConfiguration;
 import org.bson.codecs.Codec;
@@ -302,6 +303,15 @@ public abstract class AbstractMongoConfiguration {
      */
     protected void addDefaultCodecRegistry(List<CodecRegistry> codecRegistries) {
         codecRegistries.add(MongoClientSettings.getDefaultCodecRegistry());
+    }
+
+    /**
+     * @return The builder of the codec registry, if one is set
+     * @since 6.3.0
+     */
+    @Internal
+    public @Nullable CodecRegistryBuilder getCodecRegistryBuilder() {
+        return codecRegistryBuilder;
     }
 
     /**
