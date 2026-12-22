@@ -204,6 +204,8 @@ class MongoConfigurationReloadTest {
             MongoClient client = context.getBean(MongoClient.class);
             List<RetainedMongoClient> retained = retained(context);
 
+            // a synthetic event: the development runtime of Micronaut retires a classloader only when it restarts the
+            // application, but another launcher could retire one in place
             context.publishEvent(new ClassChangeEvent(this, Set.of(new ClassLoader(getClass().getClassLoader()) { }), context.getClassLoader(),
                 List.of(new ClassChange("example.Book", ClassChange.Kind.MODIFIED)), ReloadStrategy.RELOAD));
             assertNotSame(client, context.getBean(MongoClient.class));

@@ -934,8 +934,9 @@ class MongoReloadTest {
     }
 
     /**
-     * Tells the running generation that an in-place reload retired a classloader, as the development runtime does
-     * when it replaces the loader of the changed classes.
+     * Publishes a synthetic event: an in-place reload that retired a classloader. The development runtime of Micronaut
+     * does not publish one, as it retires a classloader only when it restarts the application. The event API allows it
+     * though, so another launcher could.
      */
     private static void retiredLoader(ReloadHarness harness) throws Exception {
         ApplicationContext context = harness.context();
