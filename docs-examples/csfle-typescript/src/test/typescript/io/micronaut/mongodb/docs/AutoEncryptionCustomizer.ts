@@ -7,7 +7,6 @@ import {
 } from "java:io.micronaut.configuration.mongo.core";
 import { Singleton } from "java:jakarta.inject";
 import { UuidRepresentation } from "java:org.bson";
-import { Map } from "java:java.util";
 // end::imports[]
 import { Requires } from "java:io.micronaut.context.annotation";
 
@@ -22,12 +21,10 @@ export class AutoEncryptionCustomizer implements MongoClientSettingsBuilderCusto
             keyVaultNamespace = `encryption.${configuration.getServerName()}.__keyVault`;
         }
 
-        const kmsProviders = Map.of("local", Map.of("key", new Uint8Array(96)));
-
         clientSettings
             .autoEncryptionSettings(AutoEncryptionSettings.builder()
                 .keyVaultNamespace(keyVaultNamespace)
-                .kmsProviders(kmsProviders)
+                .kmsProviders({ local: { key: new Uint8Array(96) } })
                 .build())
             .uuidRepresentation(UuidRepresentation.STANDARD);
     }
