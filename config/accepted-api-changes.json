@@ -1,0 +1,22 @@
+[
+  {
+    "type": "io.micronaut.configuration.mongo.sync.$NamedMongoClientFactory$MongoClient0$Definition",
+    "member": "Method io.micronaut.configuration.mongo.sync.$NamedMongoClientFactory$MongoClient0$Definition.isEnabled(io.micronaut.context.BeanContext)",
+    "reason": "Generated bean definition: the named client is now disabled in development mode, so its definition checks its condition with isEnabled(BeanContext, BeanResolutionContext)"
+  },
+  {
+    "type": "io.micronaut.configuration.mongo.sync.$NamedMongoClientFactory$MongoClient0$Definition$Intercepted$Definition",
+    "member": "Method io.micronaut.configuration.mongo.sync.$NamedMongoClientFactory$MongoClient0$Definition$Intercepted$Definition.isEnabled(io.micronaut.context.BeanContext)",
+    "reason": "Generated bean definition: the named client is now disabled in development mode, so its definition checks its condition with isEnabled(BeanContext, BeanResolutionContext)"
+  },
+  {
+    "type": "io.micronaut.configuration.mongo.reactive.$NamedReactiveMongoClientFactory$MongoClient0$Definition",
+    "member": "Method io.micronaut.configuration.mongo.reactive.$NamedReactiveMongoClientFactory$MongoClient0$Definition.isEnabled(io.micronaut.context.BeanContext)",
+    "reason": "Generated bean definition: the named client is now disabled in development mode, so its definition checks its condition with isEnabled(BeanContext, BeanResolutionContext)"
+  },
+  {
+    "type": "io.micronaut.configuration.mongo.reactive.$NamedReactiveMongoClientFactory$MongoClient0$Definition$Intercepted$Definition",
+    "member": "Method io.micronaut.configuration.mongo.reactive.$NamedReactiveMongoClientFactory$MongoClient0$Definition$Intercepted$Definition.isEnabled(io.micronaut.context.BeanContext)",
+    "reason": "Generated bean definition: the named client is now disabled in development mode, so its definition checks its condition with isEnabled(BeanContext, BeanResolutionContext)"
+  }
+]
