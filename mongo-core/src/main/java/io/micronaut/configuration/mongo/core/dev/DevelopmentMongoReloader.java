@@ -20,6 +20,7 @@ import com.mongodb.event.CommandListener;
 import com.mongodb.event.ConnectionPoolListener;
 import io.micronaut.configuration.mongo.core.AbstractMongoConfiguration;
 import io.micronaut.configuration.mongo.core.CodecRegistryBuilder;
+import io.micronaut.configuration.mongo.core.DefaultCodecRegistryBuilder;
 import io.micronaut.configuration.mongo.core.MongoClientSettingsBuilderCustomizer;
 import io.micronaut.configuration.mongo.core.MongoSettings;
 import io.micronaut.context.BeanContext;
@@ -60,7 +61,11 @@ import java.util.stream.Stream;
  *     a bean, such as a document class, or a codec, or that retires a classloader, recreates the client beans of the
  *     generation, the {@link GenerationMongoClient}s, and the default {@link MongoClientSettings}: they build their
  *     codec registry again, and the beans that received them are recreated on top of them. The
- *     {@link RetainedMongoClient}s, which hold no codec of the application, stay as they are.</li>
+ *     {@link RetainedMongoClient}s, which hold no codec of the application, stay as they are. When a classloader was
+ *     retired, the codec registry builders that are singletons and the configurations whose builder may cache classes
+ *     of it are recreated too, with what was built from them: those holding a builder other than
+ *     {@link DefaultCodecRegistryBuilder}, and those with packages and without Micronaut Serialization, whose
+ *     discriminator classes it caches.</li>
  *     <li>A codec, codec registry, codec registry builder, command or connection pool listener or settings
  *     customizer definition registered or removed recreates the MongoDB configurations, which received them, and so
  *     everything built from them. The retained clients are built from configurations of their own, which receive
@@ -126,9 +131,9 @@ final class DevelopmentMongoReloader {
             return;
         }
         if (!change.retiredLoaders().isEmpty()) {
-            // the default codec registry builder of a configuration caches the discriminator classes of its packages,
-            // which may be of the retired loader: such a configuration is recreated, with what was built from it
-            recreateDiscriminatorCaches();
+            // the codec registry builder of a configuration may cache classes of the retired loader: such a
+            // configuration is recreated, with what was built from it
+            recreateCodecCaches();
             recreate(List.of(MongoClientSettings.class, GenerationMongoClient.class), "a reload retired a classloader");
             return;
         }
@@ -179,27 +184,45 @@ final class DevelopmentMongoReloader {
     }
 
     /**
-     * Recreates the configurations whose default codec registry builder may cache discriminator classes: those with
-     * packages and without Micronaut Serialization. The retained clients, built from configurations of
-     * their own, stay.
+     * Recreates the codec registry builders, and the configurations holding one, that may cache classes of a retired
+     * loader. A builder that is a singleton is recreated itself, with the configurations that received it, which
+     * would otherwise receive the same instance again. The retained clients, built from configurations of their own,
+     * stay either way.
+     *
+     * <p>One the context cannot create anew, such as a builder registered at runtime, keeps what it cached until the
+     * application restarts, which a watcher of class changes has no way to ask for: a warning says so. The
+     * development runtime of Micronaut retires a classloader only when it restarts the application.</p>
      */
-    private void recreateDiscriminatorCaches() {
+    private void recreateCodecCaches() {
         if (!(beanContext instanceof WatchableBeanContext context)) {
             return;
         }
-        List<Object> configurations = new ArrayList<>();
+        // taken first, the builders before the configurations: recreating a builder destroys those that received it
+        List<Object> beans = new ArrayList<>();
+        boolean recreatable = collect(List.of(CodecRegistryBuilder.class), beans, "a reload retired a classloader");
         for (BeanRegistration<AbstractMongoConfiguration> registration : beanContext.getActiveBeanRegistrations(AbstractMongoConfiguration.class)) {
             AbstractMongoConfiguration configuration = registration.bean();
-            if (isOfGeneration(configuration) && !configuration.isUseSerde() && !configuration.getPackageNames().isEmpty()) {
-                add(configurations, configuration);
+            if (isOfGeneration(configuration) && mayCacheClasses(configuration)) {
+                add(beans, configuration);
             }
         }
-        if (!configurations.isEmpty()) {
-            LOG.debug("Recreating the MongoDB configurations with packages: a reload retired a classloader");
+        if (!beans.isEmpty()) {
+            LOG.debug("Recreating the MongoDB codec registry builders and configurations that may cache classes: a reload retired a classloader");
         }
-        for (Object configuration : configurations) {
-            context.recreate(configuration);
+        if (!recreateAll(context, beans) || !recreatable) {
+            LOG.warn("A MongoDB codec registry builder or configuration could not be created again after a reload retired a classloader, and may keep codecs of the previous classes: restart the application");
         }
+    }
+
+    /**
+     * Whether the codec registry builder the configuration holds may cache classes of the application. Only
+     * {@link DefaultCodecRegistryBuilder} is known to cache nothing but the discriminator classes of the packages of
+     * a configuration without Micronaut Serialization. Any other builder, whether it is a bean or the application set
+     * it on the configuration, may cache any class.
+     */
+    private static boolean mayCacheClasses(AbstractMongoConfiguration configuration) {
+        return !(configuration.getCodecRegistryBuilder() instanceof DefaultCodecRegistryBuilder)
+            || !configuration.isUseSerde() && !configuration.getPackageNames().isEmpty();
     }
 
     /**
@@ -222,6 +245,16 @@ final class DevelopmentMongoReloader {
             return refreshed;
         }
         LOG.debug("Recreating the MongoDB beans {}: {}", types, reason);
+        return recreateAll(context, beans) && refreshed;
+    }
+
+    /**
+     * @param context The context
+     * @param beans The beans to recreate, in order
+     * @return Whether none of them is still live as it was
+     */
+    private boolean recreateAll(WatchableBeanContext context, List<Object> beans) {
+        boolean refreshed = true;
         for (Object bean : beans) {
             // false for a bean destroyed with one recreated before it, and for all of them in a context that does
             // not track bean dependencies, which leaves them live
