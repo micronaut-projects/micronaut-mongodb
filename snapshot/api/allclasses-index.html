@@ -50,14 +50,44 @@ loadScripts(document, 'script');</script>
 <h1 title="All Classes and Interfaces" class="title">All Classes and Interfaces</h1>
 </div>
 <div id="all-classes-table">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="all-classes-table-tab0" role="tab" aria-selected="true" aria-controls="all-classes-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table', 2)" class="active-table-tab">All Classes and Interfaces</button><button id="all-classes-table-tab1" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab1', 2)" class="table-tab">Interfaces</button><button id="all-classes-table-tab2" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab2', 2)" class="table-tab">Classes</button><button id="all-classes-table-tab6" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab6', 2)" class="table-tab">Annotation Interfaces</button></div>
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="all-classes-table-tab0" role="tab" aria-selected="true" aria-controls="all-classes-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table', 2)" class="active-table-tab">All Classes and Interfaces</button><button id="all-classes-table-tab1" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab1', 2)" class="table-tab">Interfaces</button><button id="all-classes-table-tab2" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab2', 2)" class="table-tab">Classes</button><button id="all-classes-table-tab4" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab4', 2)" class="table-tab">Record Classes</button><button id="all-classes-table-tab6" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab6', 2)" class="table-tab">Annotation Interfaces</button></div>
 <div id="all-classes-table.tabpanel" role="tabpanel" aria-labelledby="all-classes-table-tab0">
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Class</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">AbstractMongoConfiguration</a></div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient&lt;K,<wbr>D&gt;</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">What the synchronous and the reactive <a href="io/micronaut/configuration/mongo/core/dev/GenerationMongoClient.html" title="interface in io.micronaut.configuration.mongo.core.dev"><code>GenerationMongoClient</code></a> have in common, as neither driver shares a
+client type with the other: the codecs the generation asked for, the closing of a client of its own, the cluster
+description and the metadata of the driver client, and the settings, the derived clusters and the databases of the
+cluster the operations run on.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.ClusterOperations&lt;K,<wbr>D&gt;</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="block">The operations of a cluster that derive a cluster or a database from it.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.OperationSettings</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="block">The settings of a cluster, which the driver fixes when it creates it.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">AbstractMongoConfiguration</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Abstract Mongo configuration type.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The reactive driver client of a generation in development mode, which the reactive and the coroutine modules both
+use, as the coroutine client wraps a reactive driver client.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/core/dev/AbstractRetainedMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractRetainedMongoClient&lt;C&gt;</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">What the retained clients of the client modules have in common: the driver client they hold, which the
+synchronous and the reactive drivers share no type for, and its closing.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/core/dev/AbstractRetainedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractRetainedMongoConfiguration</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The settings builders a configuration of a retained driver client binds, under the same names as those of the
+configuration of the generation, and the default codec registry of the driver the client is built with.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="io/micronaut/configuration/mongo/core/CodecRegistryBuilder.html" title="interface in io.micronaut.configuration.mongo.core">CodecRegistryBuilder</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
@@ -103,57 +133,84 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Factory for the default <code>MongoClient</code>.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/mongodb/info/MicronautMongoCoreModuleInfo.html" title="class in io.micronaut.mongodb.info">MicronautMongoCoreModuleInfo</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/mongodb/info/MicronautMongoCoroutineModuleInfo.html" title="class in io.micronaut.mongodb.info">MicronautMongoCoroutineModuleInfo</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/mongodb/info/MicronautMongoReactiveModuleInfo.html" title="class in io.micronaut.mongodb.info">MicronautMongoReactiveModuleInfo</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/mongodb/info/MicronautMongoSyncModuleInfo.html" title="class in io.micronaut.mongodb.info">MicronautMongoSyncModuleInfo</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/core/MongoClientCloser.html" title="class in io.micronaut.configuration.mongo.core">MongoClientCloser</a></div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/core/dev/DevelopmentMongoSettings.html" title="class in io.micronaut.configuration.mongo.core.dev">DevelopmentMongoSettings</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Decides whether development mode retains a MongoDB client, and builds the settings of a retained one.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/core/dev/GenerationCodecRegistry.html" title="class in io.micronaut.configuration.mongo.core.dev">GenerationCodecRegistry</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The codec registry of a generation in development mode.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="io/micronaut/configuration/mongo/core/dev/GenerationMongoClient.html" title="interface in io.micronaut.configuration.mongo.core.dev">GenerationMongoClient</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
+<div class="block">The MongoDB client bean of a generation in development mode.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/mongodb/info/MicronautMongoCoreModuleInfo.html" title="class in io.micronaut.mongodb.info">MicronautMongoCoreModuleInfo</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/mongodb/info/MicronautMongoCoroutineModuleInfo.html" title="class in io.micronaut.mongodb.info">MicronautMongoCoroutineModuleInfo</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/mongodb/info/MicronautMongoReactiveModuleInfo.html" title="class in io.micronaut.mongodb.info">MicronautMongoReactiveModuleInfo</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/mongodb/info/MicronautMongoSyncModuleInfo.html" title="class in io.micronaut.mongodb.info">MicronautMongoSyncModuleInfo</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/core/MongoClientCloser.html" title="class in io.micronaut.configuration.mongo.core">MongoClientCloser</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Tracks Mongo clients and delays bean destruction during Micronaut graceful shutdown.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="io/micronaut/configuration/mongo/core/MongoClientSettingsBuilderCustomizer.html" title="interface in io.micronaut.configuration.mongo.core">MongoClientSettingsBuilderCustomizer</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="io/micronaut/configuration/mongo/core/MongoClientSettingsBuilderCustomizer.html" title="interface in io.micronaut.configuration.mongo.core">MongoClientSettingsBuilderCustomizer</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
 <div class="block">Allows arbitrary customization of the <code>MongoClientSettings.Builder</code>
 after Micronaut has applied the configuration-backed settings and before
 the final <code>MongoClientSettings</code> is built.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/mongodb/testcontainers/MongoDb.html" title="class in io.micronaut.mongodb.testcontainers">MongoDb</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/reactive/health/MongoHealthIndicator.html" title="class in io.micronaut.configuration.mongo.reactive.health">MongoHealthIndicator</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/mongodb/testcontainers/MongoDb.html" title="class in io.micronaut.mongodb.testcontainers">MongoDb</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/reactive/health/MongoHealthIndicator.html" title="class in io.micronaut.configuration.mongo.reactive.health">MongoHealthIndicator</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">A <code>HealthIndicator</code> for MongoDB.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="io/micronaut/configuration/mongo/core/MongoSettings.html" title="interface in io.micronaut.configuration.mongo.core">MongoSettings</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="io/micronaut/configuration/mongo/core/MongoSettings.html" title="interface in io.micronaut.configuration.mongo.core">MongoSettings</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
 <div class="block">Common constants to for MongoDB settings.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/coroutine/NamedCoroutineMongoClientFactory.html" title="class in io.micronaut.configuration.mongo.coroutine">NamedCoroutineMongoClientFactory</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Factory for named <code>MongoClient</code> instances.</div>
-</div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/sync/NamedMongoClientFactory.html" title="class in io.micronaut.configuration.mongo.sync">NamedMongoClientFactory</a></div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/coroutine/NamedCoroutineMongoClientFactory.html" title="class in io.micronaut.configuration.mongo.coroutine">NamedCoroutineMongoClientFactory</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Factory for named <code>MongoClient</code> instances.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">NamedMongoConfiguration</a></div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/sync/NamedMongoClientFactory.html" title="class in io.micronaut.configuration.mongo.sync">NamedMongoClientFactory</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Factory for named <code>MongoClient</code> instances.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">NamedMongoConfiguration</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Creates a named configuration for each entry under <a href="io/micronaut/configuration/mongo/core/MongoSettings.html#MONGODB_SERVERS"><code>MongoSettings.MONGODB_SERVERS</code></a>.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/reactive/NamedReactiveMongoClientFactory.html" title="class in io.micronaut.configuration.mongo.reactive">NamedReactiveMongoClientFactory</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/reactive/NamedReactiveMongoClientFactory.html" title="class in io.micronaut.configuration.mongo.reactive">NamedReactiveMongoClientFactory</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Factory for named <code>MongoClient</code> instances.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab6"><a href="io/micronaut/configuration/mongo/coroutine/condition/RequiresMongo.html" title="annotation interface in io.micronaut.configuration.mongo.coroutine.condition">RequiresMongo</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab6">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab6"><a href="io/micronaut/configuration/mongo/coroutine/condition/RequiresMongo.html" title="annotation interface in io.micronaut.configuration.mongo.coroutine.condition">RequiresMongo</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab6">
 <div class="block">A custom requirement for MongoDB coroutine support.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab6"><a href="io/micronaut/configuration/mongo/reactive/condition/RequiresMongo.html" title="annotation interface in io.micronaut.configuration.mongo.reactive.condition">RequiresMongo</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab6">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab6"><a href="io/micronaut/configuration/mongo/reactive/condition/RequiresMongo.html" title="annotation interface in io.micronaut.configuration.mongo.reactive.condition">RequiresMongo</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab6">
 <div class="block">A custom requirement for MongoDB.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/core/dev/RetainedDefaultMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core.dev">RetainedDefaultMongoConfiguration</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The values under <code>mongodb</code> that a default driver client retained across a development restart is built from.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="io/micronaut/configuration/mongo/core/dev/RetainedMongoClient.html" title="interface in io.micronaut.configuration.mongo.core.dev">RetainedMongoClient</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="block">A MongoDB driver client that development mode retains across a restart of the application: it is built from the
+configuration values only, with the codecs of the MongoDB driver and none of the application, so that the next
+generation adopts it and runs its operations on it with codecs of its own, through a <a href="io/micronaut/configuration/mongo/core/dev/GenerationMongoClient.html" title="interface in io.micronaut.configuration.mongo.core.dev"><code>GenerationMongoClient</code></a>.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/core/dev/RetainedNamedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core.dev">RetainedNamedMongoConfiguration</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The values of an entry under <a href="io/micronaut/configuration/mongo/core/MongoSettings.html#MONGODB_SERVERS"><code>MongoSettings.MONGODB_SERVERS</code></a> that a named driver client retained across a
+development restart is built from.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="io/micronaut/configuration/mongo/core/convert/StringToReadConcernConverter.html" title="class in io.micronaut.configuration.mongo.core.convert">StringToReadConcernConverter</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">

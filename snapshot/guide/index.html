@@ -825,6 +825,39 @@ mongodb {
 <p>The graceful shutdown grace period must be greater than or equal to
 <code>mongodb.shutdown-delay</code>.</p>
 </div>
+<div class="sect4">
+<h5 id="_development_mode">Development Mode</h5>
+<div class="paragraph">
+<p><code>mongodb.shutdown-delay</code> does not apply in development mode. When development mode restarts the application, it
+closes the clients of the old application context immediately, without a delay.</p>
+</div>
+<div class="paragraph">
+<p>Development mode keeps the MongoDB driver clients, with their connection pools and server monitors, across a restart
+instead. The default server and each entry under <code>mongodb.servers</code> get a driver client that lasts until a value under
+<code>mongodb</code> changes, which closes it. Each restart creates new client beans on top of that driver client, with codecs
+built from the application&#8217;s current classes. For the Kotlin coroutine <code>MongoClient</code>, development mode keeps the
+reactive driver client the coroutine client wraps, and each restart creates a new coroutine client over it. A change
+under <code>mongodb</code> that development mode applies without a restart creates the clients again from the changed values. If
+the application context can&#8217;t create them again, for example because the application registered its
+<code>MongoClientSettings</code> at runtime, the change restarts the application.</p>
+</div>
+<div class="paragraph">
+<p>Each restart creates and closes a client of its own, as outside development mode, when:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>command listener, connection pool listener or <code>MongoClientSettingsBuilderCustomizer</code> beans apply to it, because the
+driver would keep and call those beans after the restart</p>
+</li>
+<li>
+<p>its settings are not the ones the values under <code>mongodb</code> build, for example because the application supplies its
+configuration or the <code>MongoClientSettings</code> a synchronous client is created with, or because a
+<code>BeanCreatedEventListener</code> changes those settings</p>
+</li>
+</ul>
+</div>
+</div>
 </div>
 <div class="sect3">
 <h4 id="_multiple_mongodb_drivers">Multiple MongoDB Drivers</h4>

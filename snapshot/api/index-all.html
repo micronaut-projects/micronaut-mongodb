@@ -49,9 +49,26 @@ loadScripts(document, 'script');</script>
 <div class="header">
 <h1>Index</h1>
 </div>
-<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:N">N</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="constant-values.html">Constant&nbsp;Field&nbsp;Values</a>
+<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:N">N</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="constant-values.html">Constant&nbsp;Field&nbsp;Values</a>
 <h2 class="title" id="I:A">A</h2>
 <dl class="index">
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html" class="type-name-link" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient&lt;K,<wbr>D&gt;</a> - Class in <a href="io/micronaut/configuration/mongo/core/dev/package-summary.html">io.micronaut.configuration.mongo.core.dev</a></dt>
+<dd>
+<div class="block">What the synchronous and the reactive <a href="io/micronaut/configuration/mongo/core/dev/GenerationMongoClient.html" title="interface in io.micronaut.configuration.mongo.core.dev"><code>GenerationMongoClient</code></a> have in common, as neither driver shares a
+client type with the other: the codecs the generation asked for, the closing of a client of its own, the cluster
+description and the metadata of the driver client, and the settings, the derived clusters and the databases of the
+cluster the operations run on.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html#%3Cinit%3E(io.micronaut.configuration.mongo.core.dev.GenerationCodecRegistry,java.lang.Runnable,java.util.function.Supplier,java.util.function.Consumer,io.micronaut.configuration.mongo.core.dev.AbstractGenerationMongoClient.OperationSettings,io.micronaut.configuration.mongo.core.dev.AbstractGenerationMongoClient.ClusterOperations)" class="member-name-link">AbstractGenerationMongoClient(GenerationCodecRegistry, Runnable, Supplier, Consumer, AbstractGenerationMongoClient.OperationSettings, AbstractGenerationMongoClient.ClusterOperations)</a> - Constructor for class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html" class="type-name-link" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.ClusterOperations&lt;K,<wbr>D&gt;</a> - Record Class in <a href="io/micronaut/configuration/mongo/core/dev/package-summary.html">io.micronaut.configuration.mongo.core.dev</a></dt>
+<dd>
+<div class="block">The operations of a cluster that derive a cluster or a database from it.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html" class="type-name-link" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.OperationSettings</a> - Record Class in <a href="io/micronaut/configuration/mongo/core/dev/package-summary.html">io.micronaut.configuration.mongo.core.dev</a></dt>
+<dd>
+<div class="block">The settings of a cluster, which the driver fixes when it creates it.</div>
+</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html" class="type-name-link" title="class in io.micronaut.configuration.mongo.core">AbstractMongoConfiguration</a> - Class in <a href="io/micronaut/configuration/mongo/core/package-summary.html">io.micronaut.configuration.mongo.core</a></dt>
 <dd>
 <div class="block">Abstract Mongo configuration type.</div>
@@ -60,10 +77,31 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Constructor.</div>
 </dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" class="type-name-link" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a> - Class in <a href="io/micronaut/configuration/mongo/core/dev/package-summary.html">io.micronaut.configuration.mongo.core.dev</a></dt>
+<dd>
+<div class="block">The reactive driver client of a generation in development mode, which the reactive and the coroutine modules both
+use, as the coroutine client wraps a reactive driver client.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html#%3Cinit%3E(com.mongodb.reactivestreams.client.MongoClient,com.mongodb.reactivestreams.client.MongoCluster,boolean,io.micronaut.configuration.mongo.core.dev.GenerationCodecRegistry)" class="member-name-link">AbstractReactiveGenerationMongoClient(MongoClient, MongoCluster, boolean, GenerationCodecRegistry)</a> - Constructor for class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractRetainedMongoClient.html" class="type-name-link" title="class in io.micronaut.configuration.mongo.core.dev">AbstractRetainedMongoClient&lt;C&gt;</a> - Class in <a href="io/micronaut/configuration/mongo/core/dev/package-summary.html">io.micronaut.configuration.mongo.core.dev</a></dt>
+<dd>
+<div class="block">What the retained clients of the client modules have in common: the driver client they hold, which the
+synchronous and the reactive drivers share no type for, and its closing.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractRetainedMongoClient.html#%3Cinit%3E(C,java.lang.Runnable)" class="member-name-link">AbstractRetainedMongoClient(C, Runnable)</a> - Constructor for class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractRetainedMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractRetainedMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractRetainedMongoConfiguration.html" class="type-name-link" title="class in io.micronaut.configuration.mongo.core.dev">AbstractRetainedMongoConfiguration</a> - Class in <a href="io/micronaut/configuration/mongo/core/dev/package-summary.html">io.micronaut.configuration.mongo.core.dev</a></dt>
+<dd>
+<div class="block">The settings builders a configuration of a retained driver client binds, under the same names as those of the
+configuration of the generation, and the default codec registry of the driver the client is built with.</div>
+</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html#addDefaultCodecRegistry(java.util.List)" class="member-name-link">addDefaultCodecRegistry(List)</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">AbstractMongoConfiguration</a></dt>
 <dd>
 <div class="block">Adds the default codec registry.</div>
 </dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html#appendMetadata(com.mongodb.MongoDriverInformation)" class="member-name-link">appendMetadata(MongoDriverInformation)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/coroutine/CoroutineSupport.html#await(io.micronaut.configuration.mongo.coroutine.CoroutineSupport.SuspendOperation)" class="member-name-link">await(CoroutineSupport.SuspendOperation)</a> - Static method in class io.micronaut.configuration.mongo.coroutine.<a href="io/micronaut/configuration/mongo/coroutine/CoroutineSupport.html" title="class in io.micronaut.configuration.mongo.coroutine">CoroutineSupport</a></dt>
 <dd>
 <div class="block">Execute a suspend operation and wait for the result.</div>
@@ -79,9 +117,19 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html#buildSettings()" class="member-name-link">buildSettings()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">AbstractMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html#bulkWrite(com.mongodb.reactivestreams.client.ClientSession,java.util.List)" class="member-name-link">bulkWrite(ClientSession, List)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html#bulkWrite(com.mongodb.reactivestreams.client.ClientSession,java.util.List,com.mongodb.client.model.bulk.ClientBulkWriteOptions)" class="member-name-link">bulkWrite(ClientSession, List, ClientBulkWriteOptions)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html#bulkWrite(java.util.List)" class="member-name-link">bulkWrite(List)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html#bulkWrite(java.util.List,com.mongodb.client.model.bulk.ClientBulkWriteOptions)" class="member-name-link">bulkWrite(List, ClientBulkWriteOptions)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:C">C</h2>
 <dl class="index">
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractRetainedMongoClient.html#client()" class="member-name-link">client()</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractRetainedMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractRetainedMongoClient</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/DefaultMongoConfiguration.html#clientSettings" class="member-name-link">clientSettings</a> - Variable in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/DefaultMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">DefaultMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html#clientSettings" class="member-name-link">clientSettings</a> - Variable in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">NamedMongoConfiguration</a></dt>
@@ -94,6 +142,25 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html#clientSettingsBuilderCustomizers(java.util.List)" class="member-name-link">clientSettingsBuilderCustomizers(List)</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">NamedMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html#close()" class="member-name-link">close()</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient</a></dt>
+<dd>
+<div class="block">Closes the driver client if the generation owns it, and leaves a retained one open.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractRetainedMongoClient.html#close()" class="member-name-link">close()</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractRetainedMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractRetainedMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/RetainedMongoClient.html#close()" class="member-name-link">close()</a> - Method in interface io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/RetainedMongoClient.html" title="interface in io.micronaut.configuration.mongo.core.dev">RetainedMongoClient</a></dt>
+<dd>
+<div class="block">Closes the driver client.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/DevelopmentMongoSettings.html#clusterCodecRegistry(io.micronaut.configuration.mongo.core.dev.GenerationCodecRegistry,com.mongodb.MongoClientSettings)" class="member-name-link">clusterCodecRegistry(GenerationCodecRegistry, MongoClientSettings)</a> - Static method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/DevelopmentMongoSettings.html" title="class in io.micronaut.configuration.mongo.core.dev">DevelopmentMongoSettings</a></dt>
+<dd>
+<div class="block">The codec registry a generation runs the operations of a retained client with: its own, with the UUID
+representation of its settings, which the driver applies to the registry of a client only as it creates it.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html#%3Cinit%3E(java.util.function.Function,java.util.function.Function,java.util.function.Function,java.util.function.Function,java.util.function.BiFunction,java.util.function.Function)" class="member-name-link">ClusterOperations(Function, Function, Function, Function, BiFunction, Function)</a> - Constructor for record class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.ClusterOperations</a></dt>
+<dd>
+<div class="block">Creates an instance of a <code>ClusterOperations</code> record class.</div>
+</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/DefaultMongoConfiguration.html#clusterSettings" class="member-name-link">clusterSettings</a> - Variable in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/DefaultMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">DefaultMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html#clusterSettings" class="member-name-link">clusterSettings</a> - Variable in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">NamedMongoConfiguration</a></dt>
@@ -106,6 +173,10 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html#codecRegistries(java.util.List)" class="member-name-link">codecRegistries(List)</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">NamedMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html#codecRegistry()" class="member-name-link">codecRegistry()</a> - Method in record class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.OperationSettings</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html#param-codecRegistry"><code>codecRegistry</code></a> record component.</div>
+</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/CodecRegistryBuilder.html" class="type-name-link" title="interface in io.micronaut.configuration.mongo.core">CodecRegistryBuilder</a> - Interface in <a href="io/micronaut/configuration/mongo/core/package-summary.html">io.micronaut.configuration.mongo.core</a></dt>
 <dd>
 <div class="block">Builder that builds <code>CodecRegistry</code> for <a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core"><code>AbstractMongoConfiguration</code></a>.</div>
@@ -163,6 +234,10 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:D">D</h2>
 <dl class="index">
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html#database()" class="member-name-link">database()</a> - Method in record class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.ClusterOperations</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html#param-database"><code>database</code></a> record component.</div>
+</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/serde/DataCodecRegistry.html" class="type-name-link" title="class in io.micronaut.configuration.mongo.core.serde">DataCodecRegistry</a> - Class in <a href="io/micronaut/configuration/mongo/core/serde/package-summary.html">io.micronaut.configuration.mongo.core.serde</a></dt>
 <dd>
 <div class="block">The Micronaut Serialization codec registry.</div>
@@ -217,6 +292,10 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="io/micronaut/configuration/mongo/reactive/DefaultReactiveMongoClientFactory.html#%3Cinit%3E(io.micronaut.configuration.mongo.core.MongoClientCloser)" class="member-name-link">DefaultReactiveMongoClientFactory(MongoClientCloser)</a> - Constructor for class io.micronaut.configuration.mongo.reactive.<a href="io/micronaut/configuration/mongo/reactive/DefaultReactiveMongoClientFactory.html" title="class in io.micronaut.configuration.mongo.reactive">DefaultReactiveMongoClientFactory</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/DevelopmentMongoSettings.html" class="type-name-link" title="class in io.micronaut.configuration.mongo.core.dev">DevelopmentMongoSettings</a> - Class in <a href="io/micronaut/configuration/mongo/core/dev/package-summary.html">io.micronaut.configuration.mongo.core.dev</a></dt>
+<dd>
+<div class="block">Decides whether development mode retains a MongoDB client, and builds the settings of a retained one.</div>
+</dd>
 </dl>
 <h2 class="title" id="I:E">E</h2>
 <dl class="index">
@@ -224,10 +303,36 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">The MongoDB URI setting.</div>
 </dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.ClusterOperations</a></dt>
+<dd>
+<div class="block">Indicates whether some other object is "equal to" this one.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.OperationSettings</a></dt>
+<dd>
+<div class="block">Indicates whether some other object is "equal to" this one.</div>
+</dd>
 </dl>
 <h2 class="title" id="I:G">G</h2>
 <dl class="index">
+<dt><a href="io/micronaut/configuration/mongo/core/dev/GenerationCodecRegistry.html" class="type-name-link" title="class in io.micronaut.configuration.mongo.core.dev">GenerationCodecRegistry</a> - Class in <a href="io/micronaut/configuration/mongo/core/dev/package-summary.html">io.micronaut.configuration.mongo.core.dev</a></dt>
+<dd>
+<div class="block">The codec registry of a generation in development mode.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/GenerationCodecRegistry.html#%3Cinit%3E(org.bson.codecs.configuration.CodecRegistry)" class="member-name-link">GenerationCodecRegistry(CodecRegistry)</a> - Constructor for class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/GenerationCodecRegistry.html" title="class in io.micronaut.configuration.mongo.core.dev">GenerationCodecRegistry</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/GenerationMongoClient.html" class="type-name-link" title="interface in io.micronaut.configuration.mongo.core.dev">GenerationMongoClient</a> - Interface in <a href="io/micronaut/configuration/mongo/core/dev/package-summary.html">io.micronaut.configuration.mongo.core.dev</a></dt>
+<dd>
+<div class="block">The MongoDB client bean of a generation in development mode.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/GenerationCodecRegistry.html#get(java.lang.Class)" class="member-name-link">get(Class)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/GenerationCodecRegistry.html" title="class in io.micronaut.configuration.mongo.core.dev">GenerationCodecRegistry</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/serde/DataCodecRegistry.html#get(java.lang.Class)" class="member-name-link">get(Class)</a> - Method in class io.micronaut.configuration.mongo.core.serde.<a href="io/micronaut/configuration/mongo/core/serde/DataCodecRegistry.html" title="class in io.micronaut.configuration.mongo.core.serde">DataCodecRegistry</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/GenerationCodecRegistry.html#get(java.lang.Class,java.util.List)" class="member-name-link">get(Class, List)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/GenerationCodecRegistry.html" title="class in io.micronaut.configuration.mongo.core.dev">GenerationCodecRegistry</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/GenerationCodecRegistry.html#get(java.lang.Class,java.util.List,org.bson.codecs.configuration.CodecRegistry)" class="member-name-link">get(Class, List, CodecRegistry)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/GenerationCodecRegistry.html" title="class in io.micronaut.configuration.mongo.core.dev">GenerationCodecRegistry</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/GenerationCodecRegistry.html#get(java.lang.Class,org.bson.codecs.configuration.CodecRegistry)" class="member-name-link">get(Class, CodecRegistry)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/GenerationCodecRegistry.html" title="class in io.micronaut.configuration.mongo.core.dev">GenerationCodecRegistry</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/serde/DataCodecRegistry.html#get(java.lang.Class,org.bson.codecs.configuration.CodecRegistry)" class="member-name-link">get(Class, CodecRegistry)</a> - Method in class io.micronaut.configuration.mongo.core.serde.<a href="io/micronaut/configuration/mongo/core/serde/DataCodecRegistry.html" title="class in io.micronaut.configuration.mongo.core.serde">DataCodecRegistry</a></dt>
 <dd>&nbsp;</dd>
@@ -235,17 +340,25 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return the appplication name or a default name.</div>
 </dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/RetainedNamedMongoConfiguration.html#getApplicationName()" class="member-name-link">getApplicationName()</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/RetainedNamedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core.dev">RetainedNamedMongoConfiguration</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html#getApplicationName()" class="member-name-link">getApplicationName()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">NamedMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html#getClientSettings()" class="member-name-link">getClientSettings()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">AbstractMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/DefaultMongoConfiguration.html#getClientSettings()" class="member-name-link">getClientSettings()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/DefaultMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">DefaultMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractRetainedMongoConfiguration.html#getClientSettings()" class="member-name-link">getClientSettings()</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractRetainedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractRetainedMongoConfiguration</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html#getClientSettings()" class="member-name-link">getClientSettings()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">NamedMongoConfiguration</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html#getClusterDescription()" class="member-name-link">getClusterDescription()</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html#getClusterSettings()" class="member-name-link">getClusterSettings()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">AbstractMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/DefaultMongoConfiguration.html#getClusterSettings()" class="member-name-link">getClusterSettings()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/DefaultMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">DefaultMongoConfiguration</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractRetainedMongoConfiguration.html#getClusterSettings()" class="member-name-link">getClusterSettings()</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractRetainedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractRetainedMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html#getClusterSettings()" class="member-name-link">getClusterSettings()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">NamedMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
@@ -253,6 +366,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">The configured codec registries.</div>
 </dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html#getCodecRegistry()" class="member-name-link">getCodecRegistry()</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html#getCodecRegistryBuilder()" class="member-name-link">getCodecRegistryBuilder()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">AbstractMongoConfiguration</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html#getCodecs()" class="member-name-link">getCodecs()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">AbstractMongoConfiguration</a></dt>
 <dd>
 <div class="block">The configured codecs.</div>
@@ -267,15 +384,23 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html#getConnectionString()" class="member-name-link">getConnectionString()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">AbstractMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html#getDatabase(java.lang.String)" class="member-name-link">getDatabase(String)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html#getPackageNames()" class="member-name-link">getPackageNames()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">AbstractMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html#getPoolSettings()" class="member-name-link">getPoolSettings()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">AbstractMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/DefaultMongoConfiguration.html#getPoolSettings()" class="member-name-link">getPoolSettings()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/DefaultMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">DefaultMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractRetainedMongoConfiguration.html#getPoolSettings()" class="member-name-link">getPoolSettings()</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractRetainedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractRetainedMongoConfiguration</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html#getPoolSettings()" class="member-name-link">getPoolSettings()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">NamedMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/mongodb/testcontainers/MongoDb.html#getProperties()" class="member-name-link">getProperties()</a> - Static method in class io.micronaut.mongodb.testcontainers.<a href="io/micronaut/mongodb/testcontainers/MongoDb.html" title="class in io.micronaut.mongodb.testcontainers">MongoDb</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html#getReadConcern()" class="member-name-link">getReadConcern()</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html#getReadPreference()" class="member-name-link">getReadPreference()</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/coroutine/health/CoroutineMongoHealthIndicator.html#getResult()" class="member-name-link">getResult()</a> - Method in class io.micronaut.configuration.mongo.coroutine.health.<a href="io/micronaut/configuration/mongo/coroutine/health/CoroutineMongoHealthIndicator.html" title="class in io.micronaut.configuration.mongo.coroutine.health">CoroutineMongoHealthIndicator</a></dt>
 <dd>&nbsp;</dd>
@@ -287,6 +412,8 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/DefaultMongoConfiguration.html#getServerSettings()" class="member-name-link">getServerSettings()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/DefaultMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">DefaultMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractRetainedMongoConfiguration.html#getServerSettings()" class="member-name-link">getServerSettings()</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractRetainedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractRetainedMongoConfiguration</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html#getServerSettings()" class="member-name-link">getServerSettings()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">NamedMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html#getShutdownDelay()" class="member-name-link">getShutdownDelay()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">AbstractMongoConfiguration</a></dt>
@@ -295,16 +422,35 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/DefaultMongoConfiguration.html#getSocketSettings()" class="member-name-link">getSocketSettings()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/DefaultMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">DefaultMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractRetainedMongoConfiguration.html#getSocketSettings()" class="member-name-link">getSocketSettings()</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractRetainedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractRetainedMongoConfiguration</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html#getSocketSettings()" class="member-name-link">getSocketSettings()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">NamedMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html#getSslSettings()" class="member-name-link">getSslSettings()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">AbstractMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/DefaultMongoConfiguration.html#getSslSettings()" class="member-name-link">getSslSettings()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/DefaultMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">DefaultMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractRetainedMongoConfiguration.html#getSslSettings()" class="member-name-link">getSslSettings()</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractRetainedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractRetainedMongoConfiguration</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html#getSslSettings()" class="member-name-link">getSslSettings()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">NamedMongoConfiguration</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html#getTimeout(java.util.concurrent.TimeUnit)" class="member-name-link">getTimeout(TimeUnit)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html#getUri()" class="member-name-link">getUri()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">AbstractMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html#getWriteConcern()" class="member-name-link">getWriteConcern()</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+</dl>
+<h2 class="title" id="I:H">H</h2>
+<dl class="index">
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.ClusterOperations</a></dt>
+<dd>
+<div class="block">Returns a hash code value for this object.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.OperationSettings</a></dt>
+<dd>
+<div class="block">Returns a hash code value for this object.</div>
+</dd>
 </dl>
 <h2 class="title" id="I:I">I</h2>
 <dl class="index">
@@ -315,6 +461,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="io/micronaut/configuration/mongo/core/convert/package-summary.html">io.micronaut.configuration.mongo.core.convert</a> - package io.micronaut.configuration.mongo.core.convert</dt>
 <dd>
 <div class="block">MongoDB converters.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/package-summary.html">io.micronaut.configuration.mongo.core.dev</a> - package io.micronaut.configuration.mongo.core.dev</dt>
+<dd>
+<div class="block">Development mode support for the MongoDB clients: the retained driver clients and the reloader.</div>
 </dd>
 <dt><a href="io/micronaut/configuration/mongo/core/serde/package-summary.html">io.micronaut.configuration.mongo.core.serde</a> - package io.micronaut.configuration.mongo.core.serde</dt>
 <dd>&nbsp;</dd>
@@ -350,7 +500,33 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html#isAutomaticClassModels()" class="member-name-link">isAutomaticClassModels()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">AbstractMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html#isCodecRequested(java.lang.String)" class="member-name-link">isCodecRequested(String)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/GenerationMongoClient.html#isCodecRequested(java.lang.String)" class="member-name-link">isCodecRequested(String)</a> - Method in interface io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/GenerationMongoClient.html" title="interface in io.micronaut.configuration.mongo.core.dev">GenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/GenerationCodecRegistry.html#isRequested(java.lang.String)" class="member-name-link">isRequested(String)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/GenerationCodecRegistry.html" title="class in io.micronaut.configuration.mongo.core.dev">GenerationCodecRegistry</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/DevelopmentMongoSettings.html#isRetainable(io.micronaut.configuration.mongo.core.AbstractMongoConfiguration,com.mongodb.MongoClientSettings,java.util.List,boolean,io.micronaut.context.BeanContext)" class="member-name-link">isRetainable(AbstractMongoConfiguration, MongoClientSettings, List, boolean, BeanContext)</a> - Static method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/DevelopmentMongoSettings.html" title="class in io.micronaut.configuration.mongo.core.dev">DevelopmentMongoSettings</a></dt>
+<dd>
+<div class="block">Whether a client of the configuration can run on the retained client of its server: it can be retained, and the
+retained configuration of the server reproduces the settings the client is created with.</div>
+</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html#isUseSerde()" class="member-name-link">isUseSerde()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">AbstractMongoConfiguration</a></dt>
+<dd>&nbsp;</dd>
+</dl>
+<h2 class="title" id="I:L">L</h2>
+<dl class="index">
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html#listDatabaseNames()" class="member-name-link">listDatabaseNames()</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html#listDatabaseNames(com.mongodb.reactivestreams.client.ClientSession)" class="member-name-link">listDatabaseNames(ClientSession)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html#listDatabases()" class="member-name-link">listDatabases()</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html#listDatabases(com.mongodb.reactivestreams.client.ClientSession)" class="member-name-link">listDatabases(ClientSession)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html#listDatabases(com.mongodb.reactivestreams.client.ClientSession,java.lang.Class)" class="member-name-link">listDatabases(ClientSession, Class)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html#listDatabases(java.lang.Class)" class="member-name-link">listDatabases(Class)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a></dt>
 <dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:M">M</h2>
@@ -447,6 +623,17 @@ the final <code>MongoClientSettings</code> is built.</div>
 <dt><a href="io/micronaut/configuration/mongo/reactive/NamedReactiveMongoClientFactory.html#%3Cinit%3E(io.micronaut.configuration.mongo.core.MongoClientCloser)" class="member-name-link">NamedReactiveMongoClientFactory(MongoClientCloser)</a> - Constructor for class io.micronaut.configuration.mongo.reactive.<a href="io/micronaut/configuration/mongo/reactive/NamedReactiveMongoClientFactory.html" title="class in io.micronaut.configuration.mongo.reactive">NamedReactiveMongoClientFactory</a></dt>
 <dd>&nbsp;</dd>
 </dl>
+<h2 class="title" id="I:O">O</h2>
+<dl class="index">
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html#%3Cinit%3E(org.bson.codecs.configuration.CodecRegistry,com.mongodb.ReadPreference,com.mongodb.WriteConcern,com.mongodb.ReadConcern,java.lang.Long)" class="member-name-link">OperationSettings(CodecRegistry, ReadPreference, WriteConcern, ReadConcern, Long)</a> - Constructor for record class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.OperationSettings</a></dt>
+<dd>
+<div class="block">Creates an instance of a <code>OperationSettings</code> record class.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/DevelopmentMongoSettings.html#ownedSettings(com.mongodb.MongoClientSettings,io.micronaut.configuration.mongo.core.dev.GenerationCodecRegistry)" class="member-name-link">ownedSettings(MongoClientSettings, GenerationCodecRegistry)</a> - Static method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/DevelopmentMongoSettings.html" title="class in io.micronaut.configuration.mongo.core.dev">DevelopmentMongoSettings</a></dt>
+<dd>
+<div class="block">The settings of a client a generation creates and owns, with its codec registry recorded.</div>
+</dd>
+</dl>
 <h2 class="title" id="I:P">P</h2>
 <dl class="index">
 <dt><a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html#packages(java.util.Collection)" class="member-name-link">packages(Collection)</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">AbstractMongoConfiguration</a></dt>
@@ -464,6 +651,14 @@ the final <code>MongoClientSettings</code> is built.</div>
 </dl>
 <h2 class="title" id="I:R">R</h2>
 <dl class="index">
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html#readConcern()" class="member-name-link">readConcern()</a> - Method in record class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.OperationSettings</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html#param-readConcern"><code>readConcern</code></a> record component.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html#readPreference()" class="member-name-link">readPreference()</a> - Method in record class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.OperationSettings</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html#param-readPreference"><code>readPreference</code></a> record component.</div>
+</dd>
 <dt><a href="io/micronaut/configuration/mongo/coroutine/condition/RequiresMongo.html" class="type-name-link" title="annotation interface in io.micronaut.configuration.mongo.coroutine.condition">RequiresMongo</a> - Annotation Interface in <a href="io/micronaut/configuration/mongo/coroutine/condition/package-summary.html">io.micronaut.configuration.mongo.coroutine.condition</a></dt>
 <dd>
 <div class="block">A custom requirement for MongoDB coroutine support.</div>
@@ -471,6 +666,29 @@ the final <code>MongoClientSettings</code> is built.</div>
 <dt><a href="io/micronaut/configuration/mongo/reactive/condition/RequiresMongo.html" class="type-name-link" title="annotation interface in io.micronaut.configuration.mongo.reactive.condition">RequiresMongo</a> - Annotation Interface in <a href="io/micronaut/configuration/mongo/reactive/condition/package-summary.html">io.micronaut.configuration.mongo.reactive.condition</a></dt>
 <dd>
 <div class="block">A custom requirement for MongoDB.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/RetainedDefaultMongoConfiguration.html" class="type-name-link" title="class in io.micronaut.configuration.mongo.core.dev">RetainedDefaultMongoConfiguration</a> - Class in <a href="io/micronaut/configuration/mongo/core/dev/package-summary.html">io.micronaut.configuration.mongo.core.dev</a></dt>
+<dd>
+<div class="block">The values under <code>mongodb</code> that a default driver client retained across a development restart is built from.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/RetainedDefaultMongoConfiguration.html#%3Cinit%3E(io.micronaut.runtime.ApplicationConfiguration)" class="member-name-link">RetainedDefaultMongoConfiguration(ApplicationConfiguration)</a> - Constructor for class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/RetainedDefaultMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core.dev">RetainedDefaultMongoConfiguration</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/RetainedMongoClient.html" class="type-name-link" title="interface in io.micronaut.configuration.mongo.core.dev">RetainedMongoClient</a> - Interface in <a href="io/micronaut/configuration/mongo/core/dev/package-summary.html">io.micronaut.configuration.mongo.core.dev</a></dt>
+<dd>
+<div class="block">A MongoDB driver client that development mode retains across a restart of the application: it is built from the
+configuration values only, with the codecs of the MongoDB driver and none of the application, so that the next
+generation adopts it and runs its operations on it with codecs of its own, through a <a href="io/micronaut/configuration/mongo/core/dev/GenerationMongoClient.html" title="interface in io.micronaut.configuration.mongo.core.dev"><code>GenerationMongoClient</code></a>.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/RetainedNamedMongoConfiguration.html" class="type-name-link" title="class in io.micronaut.configuration.mongo.core.dev">RetainedNamedMongoConfiguration</a> - Class in <a href="io/micronaut/configuration/mongo/core/dev/package-summary.html">io.micronaut.configuration.mongo.core.dev</a></dt>
+<dd>
+<div class="block">The values of an entry under <a href="io/micronaut/configuration/mongo/core/MongoSettings.html#MONGODB_SERVERS"><code>MongoSettings.MONGODB_SERVERS</code></a> that a named driver client retained across a
+development restart is built from.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/RetainedNamedMongoConfiguration.html#%3Cinit%3E(java.lang.String,io.micronaut.runtime.ApplicationConfiguration)" class="member-name-link">RetainedNamedMongoConfiguration(String, ApplicationConfiguration)</a> - Constructor for class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/RetainedNamedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core.dev">RetainedNamedMongoConfiguration</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/DevelopmentMongoSettings.html#retainedSettings(io.micronaut.configuration.mongo.core.AbstractMongoConfiguration)" class="member-name-link">retainedSettings(AbstractMongoConfiguration)</a> - Static method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/DevelopmentMongoSettings.html" title="class in io.micronaut.configuration.mongo.core.dev">DevelopmentMongoSettings</a></dt>
+<dd>
+<div class="block">The settings of a retained client: those of the configuration, with the default codec registry of the driver.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:S">S</h2>
@@ -493,9 +711,17 @@ the final <code>MongoClientSettings</code> is built.</div>
 <dd>
 <div class="block">Sets the server MongoDB server address.</div>
 </dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/RetainedDefaultMongoConfiguration.html#setHost(com.mongodb.ServerAddress)" class="member-name-link">setHost(ServerAddress)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/RetainedDefaultMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core.dev">RetainedDefaultMongoConfiguration</a></dt>
+<dd>
+<div class="block">Sets the server MongoDB server address.</div>
+</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/DefaultMongoConfiguration.html#setHosts(java.util.List)" class="member-name-link">setHosts(List)</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/DefaultMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">DefaultMongoConfiguration</a></dt>
 <dd>
 <div class="block">Sets the server MongoDB server address.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/RetainedDefaultMongoConfiguration.html#setHosts(java.util.List)" class="member-name-link">setHosts(List)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/RetainedDefaultMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core.dev">RetainedDefaultMongoConfiguration</a></dt>
+<dd>
+<div class="block">Sets the server MongoDB server addresses.</div>
 </dd>
 <dt><a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html#setPackageNames(java.util.Collection)" class="member-name-link">setPackageNames(Collection)</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/AbstractMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">AbstractMongoConfiguration</a></dt>
 <dd>
@@ -527,6 +753,10 @@ the final <code>MongoClientSettings</code> is built.</div>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html#sslSettings" class="member-name-link">sslSettings</a> - Variable in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/NamedMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">NamedMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html#startSession()" class="member-name-link">startSession()</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html#startSession(com.mongodb.ClientSessionOptions)" class="member-name-link">startSession(ClientSessionOptions)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/convert/StringToReadConcernConverter.html" class="type-name-link" title="class in io.micronaut.configuration.mongo.core.convert">StringToReadConcernConverter</a> - Class in <a href="io/micronaut/configuration/mongo/core/convert/package-summary.html">io.micronaut.configuration.mongo.core.convert</a></dt>
 <dd>
 <div class="block">Converters strings to <code>ReadConcern</code> objects.</div>
@@ -550,8 +780,20 @@ the final <code>MongoClientSettings</code> is built.</div>
 </dl>
 <h2 class="title" id="I:T">T</h2>
 <dl class="index">
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html#timeoutMillis()" class="member-name-link">timeoutMillis()</a> - Method in record class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.OperationSettings</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html#param-timeoutMillis"><code>timeoutMillis</code></a> record component.</div>
+</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/DefaultMongoConfiguration.html#toString()" class="member-name-link">toString()</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/DefaultMongoConfiguration.html" title="class in io.micronaut.configuration.mongo.core">DefaultMongoConfiguration</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html#toString()" class="member-name-link">toString()</a> - Method in record class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.ClusterOperations</a></dt>
+<dd>
+<div class="block">Returns a string representation of this record class.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html#toString()" class="member-name-link">toString()</a> - Method in record class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.OperationSettings</a></dt>
+<dd>
+<div class="block">Returns a string representation of this record class.</div>
+</dd>
 <dt><a href="io/micronaut/configuration/mongo/core/MongoClientCloser.html#track(T,java.time.Duration)" class="member-name-link">track(T, Duration)</a> - Method in class io.micronaut.configuration.mongo.core.<a href="io/micronaut/configuration/mongo/core/MongoClientCloser.html" title="class in io.micronaut.configuration.mongo.core">MongoClientCloser</a></dt>
 <dd>
 <div class="block">Track a client with its configured shutdown delay.</div>
@@ -564,7 +806,60 @@ the final <code>MongoClientSettings</code> is built.</div>
 <div class="block">Stop tracking a client once bean destruction completes.</div>
 </dd>
 </dl>
-<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:N">N</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="constant-values.html">Constant&nbsp;Field&nbsp;Values</a></main>
+<h2 class="title" id="I:W">W</h2>
+<dl class="index">
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html#watch()" class="member-name-link">watch()</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html#watch(com.mongodb.reactivestreams.client.ClientSession)" class="member-name-link">watch(ClientSession)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html#watch(com.mongodb.reactivestreams.client.ClientSession,java.lang.Class)" class="member-name-link">watch(ClientSession, Class)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html#watch(com.mongodb.reactivestreams.client.ClientSession,java.util.List)" class="member-name-link">watch(ClientSession, List)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html#watch(com.mongodb.reactivestreams.client.ClientSession,java.util.List,java.lang.Class)" class="member-name-link">watch(ClientSession, List, Class)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html#watch(java.lang.Class)" class="member-name-link">watch(Class)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html#watch(java.util.List)" class="member-name-link">watch(List)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html#watch(java.util.List,java.lang.Class)" class="member-name-link">watch(List, Class)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractReactiveGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractReactiveGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html#withCodecRegistry()" class="member-name-link">withCodecRegistry()</a> - Method in record class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.ClusterOperations</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html#param-withCodecRegistry"><code>withCodecRegistry</code></a> record component.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html#withCodecRegistry(org.bson.codecs.configuration.CodecRegistry)" class="member-name-link">withCodecRegistry(CodecRegistry)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html#withReadConcern()" class="member-name-link">withReadConcern()</a> - Method in record class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.ClusterOperations</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html#param-withReadConcern"><code>withReadConcern</code></a> record component.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html#withReadConcern(com.mongodb.ReadConcern)" class="member-name-link">withReadConcern(ReadConcern)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html#withReadPreference()" class="member-name-link">withReadPreference()</a> - Method in record class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.ClusterOperations</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html#param-withReadPreference"><code>withReadPreference</code></a> record component.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html#withReadPreference(com.mongodb.ReadPreference)" class="member-name-link">withReadPreference(ReadPreference)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html#withTimeout()" class="member-name-link">withTimeout()</a> - Method in record class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.ClusterOperations</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html#param-withTimeout"><code>withTimeout</code></a> record component.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html#withTimeout(long,java.util.concurrent.TimeUnit)" class="member-name-link">withTimeout(long, TimeUnit)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html#withWriteConcern()" class="member-name-link">withWriteConcern()</a> - Method in record class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.ClusterOperations</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.ClusterOperations.html#param-withWriteConcern"><code>withWriteConcern</code></a> record component.</div>
+</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html#withWriteConcern(com.mongodb.WriteConcern)" class="member-name-link">withWriteConcern(WriteConcern)</a> - Method in class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html#writeConcern()" class="member-name-link">writeConcern()</a> - Method in record class io.micronaut.configuration.mongo.core.dev.<a href="io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html" title="class in io.micronaut.configuration.mongo.core.dev">AbstractGenerationMongoClient.OperationSettings</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./io/micronaut/configuration/mongo/core/dev/AbstractGenerationMongoClient.OperationSettings.html#param-writeConcern"><code>writeConcern</code></a> record component.</div>
+</dd>
+</dl>
+<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:N">N</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="constant-values.html">Constant&nbsp;Field&nbsp;Values</a></main>
 </div>
 </body>
 </html>
