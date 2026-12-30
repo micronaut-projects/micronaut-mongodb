@@ -1,6 +1,6 @@
 /*
  * Convention for the documentation example projects (docs-examples/csfle-*): the snippet:: sources of the
- * user guide, compiled and tested in every language (Java, Groovy, Kotlin, Python).
+ * user guide, compiled and tested in every language (Java, Groovy, Kotlin, Python, TypeScript).
  */
 plugins {
     id 'java-library'
