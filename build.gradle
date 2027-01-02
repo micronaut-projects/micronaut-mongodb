@@ -1,3 +1,13 @@
 plugins {
     id 'io.micronaut.build.internal.parent'
 }
+
+if (System.getenv("SONAR_TOKEN") != null) {
+    // The files sync copies these scripts from micronaut-project-template, where their tests run, so Sonar would count
+    // every line of them as uncovered here. They stay in the analysis for issues and duplication, just not for coverage.
+    sonar {
+        properties {
+            property "sonar.coverage.exclusions", ".github/scripts/**"
+        }
+    }
+}
